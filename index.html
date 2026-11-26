@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectrum Notes</title>
+<meta name="description" content="A free, private notebook for parents of neurodivergent children: behavior, sleep, medication response, speech, therapy, IEP goals and wins.">
+<meta name="theme-color" content="#1F4F7A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;font-display:swap;src:url(fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+
+/* Spectrum Notes. Plan: calm clinical-notebook palette, one colour per log type; mobile-first single column with a bottom tab bar. */
+:root{
+  --bg:#F2F5F7; --surface:#FFFFFF; --ink:#15222D; --muted:#5A6A77; --line:#D9E1E7; --soft:#E7EDF2;
+  --accent:#1F4F7A; --accent-ink:#FFFFFF;
+  --c-med:#6E46A6; --c-speech:#1B7C63; --c-abc:#B04C27; --c-iep:#2A66A6; --c-day:#94680F; --c-therapy:#0E7C86; --c-win:#B5367A; --c-health:#3E7D2A; --c-school:#5355C4;
+  --good:#2C7A4C; --warn:#A8701A; --bad:#B23A3A;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --r:14px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E151B; --surface:#16212A; --ink:#E5ECF1; --muted:#97A8B5; --line:#273643; --soft:#1D2A35;
+    --accent:#86B6E6; --accent-ink:#0E151B;
+    --c-med:#B79AE6; --c-speech:#63C7A6; --c-abc:#EE9470; --c-iep:#7FB0EA; --c-day:#E2BC63; --c-therapy:#5FC9D2; --c-win:#F08BC0; --c-health:#8FD07A; --c-school:#A3A6F5;
+    --good:#6FCB94; --warn:#E3B260; --bad:#F08A8A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E151B; --surface:#16212A; --ink:#E5ECF1; --muted:#97A8B5; --line:#273643; --soft:#1D2A35;
+  --accent:#86B6E6; --accent-ink:#0E151B;
+  --c-med:#B79AE6; --c-speech:#63C7A6; --c-abc:#EE9470; --c-iep:#7FB0EA; --c-day:#E2BC63; --c-therapy:#5FC9D2; --c-win:#F08BC0; --c-health:#8FD07A; --c-school:#A3A6F5;
+  --good:#6FCB94; --warn:#E3B260; --bad:#F08A8A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--f-body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.3rem}
+h2{font-size:1.15rem}
+h3{font-size:1rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 10px}
+.who{display:flex;flex-direction:column;min-width:0}
+.who small{color:var(--muted);font-size:.8rem}
+.who h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:.78rem;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block}
+.pill.ok i{background:var(--good)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.banner{background:var(--soft);border:1px dashed var(--accent);border-radius:var(--r);padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner p{margin:0;font-size:.92rem}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.qbtn{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;min-height:64px}
+.qbtn .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;font-weight:700;font-family:var(--f-display)}
+.qbtn b{display:block;font-size:.98rem}
+.qbtn span.sub{display:block;color:var(--muted);font-size:.78rem}
+.qbtn:hover{border-color:var(--accent)}
+.quick .qbtn:last-child:nth-child(odd){grid-column:1/-1}
+.t-med{--c:var(--c-med)} .t-speech{--c:var(--c-speech)} .t-abc{--c:var(--c-abc)} .t-iep{--c:var(--c-iep)}
+.qbtn .dot{background:var(--c)}
+:root[data-theme="dark"] .qbtn .dot{color:#0E151B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qbtn .dot{color:#0E151B}}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.fchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap;font-size:.88rem}
+.fchip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.day h3{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:4px 2px 8px;font-family:var(--f-body)}
+.entries{display:flex;flex-direction:column;gap:8px}
+.entry{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
+.entry:hover{border-color:var(--c)}
+.entry .time{color:var(--muted);font-size:.8rem;min-width:62px;font-variant-numeric:tabular-nums;padding-top:2px}
+.entry .body{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.entry .kind{font-size:.72rem;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+.entry .main{font-weight:700;overflow-wrap:anywhere}
+.entry .meta{color:var(--muted);font-size:.86rem;overflow-wrap:anywhere}
+.abcline{display:grid;grid-template-columns:18px 1fr;gap:2px 6px;font-size:.9rem}
+.abcline b{color:var(--c)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:.78rem;background:var(--soft);color:var(--ink);margin:2px 4px 0 0}
+.resp{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.8rem;font-weight:700}
+.resp.pos{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.resp.neg{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.resp.zero{background:var(--soft);color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:.86rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;cursor:pointer;color:var(--muted);font-size:.74rem}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--soft);font-weight:700}
+/* sheet */
+.backdrop{position:fixed;inset:0;background:rgba(10,18,25,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.backdrop.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+@media (min-width:700px){.backdrop{align-items:center}.sheet{border-radius:18px;max-height:88%}}
+.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.x{border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:1.1rem;flex:none}
+form .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+form label.l,.l{font-weight:700;font-size:.9rem}
+form .hint{color:var(--muted);font-size:.8rem;font-weight:400}
+input[type=text],input[type=number],input[type=datetime-local],input[type=date],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chips span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.88rem;background:var(--bg);cursor:pointer}
+.chips input:checked + span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chips input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.scale span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:.74rem;background:var(--bg);min-height:56px;cursor:pointer}
+.scale span b{font-size:1rem;font-family:var(--f-display)}
+.scale input:checked + span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.scale input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.mic{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:.85rem}
+.mic.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.formfoot{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:8px;position:sticky;bottom:-18px;background:var(--surface);padding:10px 0}
+/* patterns */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--soft);border-radius:10px;padding:10px}
+.kpi b{display:block;font-family:var(--f-display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.76rem;color:var(--muted)}
+.hbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr 28px;gap:8px;align-items:center;font-size:.86rem;margin:4px 0}
+.hbar .track,.hbar .fill{display:block}
+.hbar .track{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--c,var(--accent));border-radius:6px}
+.hbar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+svg.chart{width:100%;height:auto;display:block}
+.sec-title{display:flex;align-items:center;gap:8px}
+.sec-title .sw{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.goal{border-left:5px solid var(--c-iep)}
+.goal .gtext{font-weight:700;margin:4px 0}
+.goal .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.goal .nums b{color:var(--ink)}
+pre.report{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 var(--f-body);max-height:60vh;overflow:auto;margin:0}
+.sugg{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.sugg summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}
+.sugg summary::-webkit-details-marker{display:none}
+.sugg summary::after{content:"Show ideas";font-size:.78rem;color:var(--accent)}
+.sugg[open] summary::after{content:"Hide"}
+.sarea{font-size:.72rem;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+.sugg ul{margin:4px 0 2px;padding-left:20px}
+.sugg li{margin:3px 0}
+.aibox{border:1px dashed var(--accent);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.aitext{white-space:pre-wrap;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.medrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.medrow:last-child{border-bottom:0}
+.childbtn{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+.childbtn h1{display:flex;align-items:center;gap:6px}
+.childbtn h1 .car{font-size:.8rem;color:var(--muted)}
+.topright{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.savebtn{display:inline-flex;align-items:center;gap:6px}
+.savebtn svg{width:16px;height:16px}
+.search{position:relative}
+.search input{padding-left:38px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.banner.warn{border-color:var(--warn)}
+.exportgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xbtn{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.xbtn b{font-size:.98rem}
+.xbtn span{font-size:.78rem;color:var(--muted)}
+.xbtn:hover{border-color:var(--accent)}
+.xbtn[disabled]{opacity:.5;cursor:progress}
+.kidlist{display:flex;flex-direction:column;gap:8px}
+.kid{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;width:100%}
+.kid[aria-current="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.t-day{--c:var(--c-day)}
+@media (max-width:380px){.exportgrid{grid-template-columns:1fr}}
+@media (max-width:380px){.quick{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.t-therapy{--c:var(--c-therapy)} .t-win{--c:var(--c-win)} .t-health{--c:var(--c-health)} .t-school{--c:var(--c-school)}
+:root[data-theme="dark"] .qbtn .dot,:root[data-theme="dark"] .qbtn .dot small{color:#0E151B}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 6px;cursor:pointer;font-size:.88rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.addchip{display:flex;gap:6px;margin-top:8px}
+.addchip input{min-height:36px;padding:6px 10px;font-size:.88rem}
+.addchip button{border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.86rem;white-space:nowrap}
+.photo{max-width:100%;border-radius:10px;display:block;margin-top:6px;max-height:220px;object-fit:cover}
+.thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none}
+.apptbar{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c-therapy);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
+.apptbar .when{font-weight:700;color:var(--c-therapy);font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+.row-item{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer;color:inherit}
+.row-item:last-child{border-bottom:0}
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.needs label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);cursor:pointer;font-size:.9rem}
+.needs input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.wins{display:flex;flex-wrap:wrap;gap:6px}
+.wintag{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:4px 10px;font-size:.82rem;background:color-mix(in srgb,var(--c-win) 14%,transparent);color:var(--ink)}
+.notebox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.5 var(--f-body)}
+.brand{font-family:var(--f-display);font-weight:700;color:var(--accent);font-size:.8rem;letter-spacing:.02em}
+@media (max-width:380px){.needs{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="childbtn" id="childSwitch" type="button" aria-label="Switch, add or edit child"><span class="brand">Spectrum Notes</span><h1><span id="childName">Your child</span><span class="car">▾</span></h1></button>
+    <div class="topright">
+      <button class="btn sm savebtn" id="saveExport" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Save &amp; export</button>
+      <span class="pill" id="status" role="status"><i></i><span>Saved on this device</span></span>
+    </div>
+  </header>
+  <main id="view" class="stack"></main>
+</div>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button data-tab="log" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Log</button>
+  <button data-tab="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+  <button data-tab="iep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>IEP</button>
+  <button data-tab="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Team</button>
+  <button data-tab="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>Report</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</div></nav>
+
+<div class="backdrop" id="backdrop"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet"></div></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+const APP = "Spectrum Notes";
+const LS_KEY = "careLog.v1", LS_CHILD = "careLog.child", LS_BACKUP = "careLog.lastBackup";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const toLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const nowLocal = () => toLocal(new Date());
+const dayKey = ts => String(ts).slice(0,10);
+const todayKey = () => nowLocal().slice(0,10);
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const plain = o => JSON.parse(JSON.stringify(o));
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v); return true; } catch(e){ return false; } };
+const uniq = a => [...new Set(a.filter(Boolean))];
+function addDays(key, n){ const d = new Date(key+"T12:00"); d.setDate(d.getDate()+n); return toLocal(d).slice(0,10); }
+function fmtDay(key){
+  const t = todayKey();
+  if (key === t) return "Today";
+  if (key === addDays(t,-1)) return "Yesterday";
+  if (key === addDays(t,1)) return "Tomorrow";
+  return new Date(key+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+}
+const fmtShort = key => new Date(key+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const fmtLong = key => new Date(key+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+const fmtTime = ts => new Date(ts).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+const fmtFull = key => new Date(key+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+const TYPES = {
+  abc:{label:"Behavior (ABC)", short:"Behavior", letter:"ABC", sub:"Antecedent, behavior, consequence"},
+  day:{label:"Daily check-in", short:"Daily check-in", letter:"Zz", sub:"Sleep, mood, screen time, routines"},
+  health:{label:"Health", short:"Health", letter:"+", sub:"Illness, fever, visits, growth"},
+  school:{label:"School", short:"School", letter:"Ed", sub:"Teacher notes, homework, reading"},
+  med:{label:"Medication response", short:"Medication", letter:"Rx", sub:"Dose, effect, side effects"},
+  speech:{label:"Speech & communication", short:"Speech", letter:"Aa", sub:"Words, signs, AAC, prompts"},
+  therapy:{label:"Therapy session", short:"Therapy", letter:"Tx", sub:"OT, speech, ABA, PT, practice"},
+  iep:{label:"IEP goal data", short:"IEP data", letter:"IEP", sub:"Trials, counts, progress"},
+  win:{label:"Win or milestone", short:"Wins", letter:"★", sub:"Firsts and good moments"}
+};
+const NEEDS = [
+  ["autism","Autism"],["adhd","ADHD"],["sensory","Sensory processing"],["speech","Speech / language delay"],
+  ["anxiety","Anxiety"],["tics","Tics / Tourette's"],["devdelay","Developmental delay"],["learning","Learning differences"],["other","Other / not sure yet"],["none","No specific needs"]
+];
+const OPT = {
+  effects:["Sleepy / drowsy","Poor sleep","Low appetite","Irritable","Stomach upset","Headache","Tics","Calmer","More focused","Other"],
+  speechCat:["New word","New phrase","Request","Answered a question","Imitated","Spontaneous comment","Clearer sounds","Lost word / regression"],
+  setting:["Home","School","Therapy","Outing","Car","Other"],
+  prompt:["Independent","Gesture","Verbal prompt","Model","Physical"],
+  ante:["Transition","Demand / task","Told \"no\"","Waiting","Noise / crowd","Routine change","Tired","Hungry","Low attention","Unknown"],
+  beh:["Meltdown","Crying / screaming","Hitting / kicking","Biting","Self-injury","Throwing","Running off","Refusal","Dropping to floor","Stimming"],
+  cons:["Comforted","Given item","Demand removed","Break given","Redirected","Planned ignore","First-then used","Visual support","Left the area"],
+  func:["Escape / avoid","Attention","Get item / activity","Sensory","Unsure"],
+  area:["Communication","Social","Behavior","Academic","Motor","Self-help","Other"],
+  measure:{percent:"% of trials", count:"Count", minutes:"Minutes", rating:"Rating 1–5"},
+  appetite:["Poor","OK","Good"],
+  mood:["Very hard","Hard","Mixed","Good","Great"],
+  therapyType:["Speech","Occupational (OT)","ABA / behavior","Physical (PT)","Feeding","Counseling","Social skills","Other"],
+  winCat:["Communication","Social","Self-care","Motor","Learning","Regulation","Other"],
+  healthEvent:["Feeling unwell","Fever","Injury","Doctor visit","Dentist","Medicine given","Growth check","Vaccination","Allergic reaction"],
+  symptoms:["Fever","Cough","Runny nose","Sore throat","Ear pain","Vomiting","Diarrhea","Tummy ache","Headache","Rash","Tired / low energy","Poor sleep"],
+  schoolKind:["Teacher note","Homework","Reading","Test / grade","School meeting","Other"],
+  routines:["Morning routine","Bedtime routine","Brushed teeth","Got dressed alone","Chores","Homework done","Reading","Outdoor play"],
+  role:["Pediatrician","Speech therapist","Occupational therapist","Behavior therapist / BCBA","Physical therapist","Psychiatrist / psychologist","Teacher","Case manager","Other"]
+};
+const NEED_EXTRAS = {
+  autism:{ante:["Sensory overload","Unexpected change"], beh:["Shutdown","Scripting / echolalia"]},
+  adhd:{ante:["Homework","Screen time ending","Waiting turn","Boredom"], beh:["Impulsive action","Can't settle","Distracted / off task","Interrupting"], cons:["Movement break","Timer / checklist"], effects:["Evening rebound","Trouble falling asleep"]},
+  sensory:{ante:["Clothing / textures","Food textures","Bright lights","Being touched"], beh:["Covering ears","Seeking movement","Chewing on things"], cons:["Sensory break","Deep pressure / weighted item"]},
+  speech:{speechCat:["Used a device / AAC","Used a sign","Pointed / gestured"]},
+  anxiety:{ante:["Separation","New place or person","Test / performance"], beh:["Worried / clingy","Avoiding","Panic"], cons:["Calming strategy","Reassurance"]},
+  tics:{ante:["Excitement","Stress"], beh:["Motor tic","Vocal tic","Tic flare"]},
+  learning:{ante:["Reading / writing task"], beh:["Frustration with work","Avoiding schoolwork"]},
+  devdelay:{speechCat:["Used a sign","Pointed / gestured"]}
+};
+const RESP = [[-2,"Much worse"],[-1,"Worse"],[0,"No change"],[1,"Better"],[2,"Much better"]];
+const respLabel = v => (RESP.find(r => r[0] === Number(v)) || [0,"No change"])[1];
+const respClass = v => Number(v) > 0 ? "pos" : Number(v) < 0 ? "neg" : "zero";
+const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v*10)/10);
+
+/* ---------- state ---------- */
+let items = {};
+let sample = false;
+let mode = "local";          // local | memory | cloud
+let col = null, dictation = null, downloads = null, claudeAsk = null;
+let tab = "log", filter = "all", showCount = 40, reportDays = 30, query = "", insightSeg = "suggest";
+let curChild = lsGet(LS_CHILD) || "";
+let S = {settings:{}, kids:[], kid:{}, meds:[], goals:[], entries:[], providers:[], appts:[]};
+
+function settingsObj(){ return items.settings || {id:"settings", kind:"settings"}; }
+function kidsOf(st){ return (st.children && st.children.length) ? st.children : [{id:"c1", name: st.childName || ""}]; }
+function derive(){
+  S.settings = settingsObj();
+  S.kids = kidsOf(S.settings);
+  if (!S.kids.some(k => k.id === curChild)) curChild = S.kids[0].id;
+  S.kid = S.kids.find(k => k.id === curChild);
+  const first = S.kids[0].id;
+  const mine = o => (o.childId || first) === curChild;
+  const all = Object.values(items).filter(o => o.kind !== "settings" && mine(o));
+  S.meds = all.filter(o => o.kind === "med").sort((a,b)=>a.name.localeCompare(b.name));
+  S.goals = all.filter(o => o.kind === "goal").sort((a,b)=>(a.created||"").localeCompare(b.created||""));
+  S.entries = all.filter(o => o.kind === "entry").sort((a,b)=>b.ts.localeCompare(a.ts));
+  S.providers = all.filter(o => o.kind === "provider").sort((a,b)=>a.name.localeCompare(b.name));
+  S.appts = all.filter(o => o.kind === "appt").sort((a,b)=>a.ts.localeCompare(b.ts));
+}
+const kidName = () => (S.kid && S.kid.name) || "";
+const kidNeeds = () => (S.kid && S.kid.needs) || [];
+function trackerOn(type){ const t = S.kid && S.kid.trackers; return !t || t[type] !== false; }
+function opts(key){
+  const extra = kidNeeds().flatMap(n => (NEED_EXTRAS[n] && NEED_EXTRAS[n][key]) || []);
+  const custom = (S.kid && S.kid.custom && S.kid.custom[key]) || [];
+  const base = OPT[key] || [];
+  // keep "Unknown"/"Other" last
+  const tail = base.filter(x => x === "Unknown" || x === "Other");
+  return uniq([...base.filter(x => !tail.includes(x)), ...extra, ...custom, ...tail]);
+}
+
+/* ---------- storage: IndexedDB with localStorage fallback ---------- */
+const IDB = {
+  db: null,
+  open(){
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open("spectrum-notes", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("kv");
+        r.onsuccess = () => { this.db = r.result; res(this.db); };
+        r.onerror = () => rej(r.error);
+      } catch(e){ rej(e); }
+    });
+  },
+  async get(k){ const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async set(k, v){ const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("kv","readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+  async del(k){ const db = await this.open(); return new Promise((res) => { const tx = db.transaction("kv","readwrite"); tx.objectStore("kv").delete(k); tx.oncomplete = () => res(); tx.onerror = () => res(); }); }
+};
+let idbOK = true;
+async function loadLocal(){
+  try {
+    const v = await IDB.get("state");
+    if (v && v.items) return v.items;
+  } catch(e){ idbOK = false; }
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) return JSON.parse(raw).items || {}; return {}; }
+  catch(e){ return idbOK ? {} : null; }
+}
+let saveT = null;
+function saveLocal(){
+  if (mode !== "local" && mode !== "memory") return;
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    const snap = {v:2, items};
+    if (idbOK){
+      try { await IDB.set("state", snap); try { localStorage.removeItem(LS_KEY); } catch(e){} if (mode === "memory"){ mode = "local"; setStatus(); } return; }
+      catch(e){ idbOK = false; }
+    }
+    if (lsSet(LS_KEY, JSON.stringify(snap))){ if (mode === "memory"){ mode = "local"; setStatus(); } return; }
+    if (mode !== "memory"){ mode = "memory"; setStatus(); toast("This browser won't keep data. Use Save & export → Backup file."); }
+  }, 250);
+}
+async function clearLocal(){ try { await IDB.del("state"); } catch(e){} try { localStorage.removeItem(LS_KEY); } catch(e){} }
+
+const chains = {};
+function queueWrite(id, fn){
+  chains[id] = (chains[id] || Promise.resolve()).then(fn).catch(err => {
+    if (err && (err.code === "invalid_argument" || err.code === "revoked" || err.code === "not_granted")) {
+      mode = "local"; col = null; saveLocal(); setStatus();
+      toast("Couldn't save to your account, so entries are saved on this device instead.");
+    } else if (err && err.code === "quota_exceeded") {
+      toast("Storage is full. Export a backup and delete old entries to keep logging.");
+    } else if (err && err.code === "unavailable") {
+      setTimeout(() => queueWrite(id, fn), 1500 + Math.random()*1500);
+    }
+  });
+}
+function clearSamples(){ if (sample){ items = {}; sample = false; derive(); } }
+function persist(obj){
+  items[obj.id] = obj;
+  if (mode === "cloud" && col) { const o = plain(obj); queueWrite(obj.id, () => col.doc(o.id).set(o)); }
+}
+function save(obj, quiet){
+  clearSamples();
+  if (obj.kind !== "settings" && !obj.childId) obj.childId = curChild;
+  persist(obj);
+  if (mode !== "cloud") saveLocal();
+  derive(); if (!quiet) render();
+}
+function removeItem(id){
+  delete items[id];
+  if (mode === "cloud" && col) queueWrite(id, () => col.doc(id).delete());
+  else saveLocal();
+  derive(); render();
+}
+function saveKids(kids){
+  const st = sample ? {id:"settings",kind:"settings"} : {...settingsObj()};
+  st.children = kids; delete st.childName;
+  save(st);
+}
+function updateKid(patch){
+  saveKids(S.kids.map(k => k.id === curChild ? {...k, ...patch} : k));
+}
+
+/* ---------- example data (memory only, never saved) ---------- */
+function makeSamples(){
+  const it = {}; const add = o => { it[o.id] = o; };
+  let seed = 7; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
+  const pick = a => a[Math.floor(rnd()*a.length)];
+  add({id:"settings",kind:"settings",children:[{id:"c1",name:"Sample child",needs:["autism","speech","sensory"],custom:{}}]});
+  add({id:"m_s1",kind:"med",name:"Melatonin",dose:"1 mg",schedule:"Bedtime"});
+  add({id:"m_s2",kind:"med",name:"Morning med (example)",dose:"5 mg",schedule:"Breakfast"});
+  add({id:"g_s1",kind:"goal",area:"Communication",text:"Requests preferred items using 2-word phrases",measure:"percent",baseline:20,target:80,due:"",active:true,created:"1"});
+  add({id:"g_s2",kind:"goal",area:"Behavior",text:"Moves between activities with no more than 1 prompt",measure:"percent",baseline:30,target:80,due:"",active:true,created:"2"});
+  add({id:"g_s3",kind:"goal",area:"Social",text:"Stays seated and engaged during circle time",measure:"minutes",baseline:3,target:10,due:"",active:true,created:"3"});
+  add({id:"p_s1",kind:"provider",name:"Ms. Rivera (example)",role:"Speech therapist",phone:"555-0142",email:"",notes:"Tuesdays 4pm"});
+  add({id:"p_s2",kind:"provider",name:"Dr. Chen (example)",role:"Pediatrician",phone:"555-0199",email:"",notes:""});
+  add({id:"p_s3",kind:"provider",name:"Mr. Okafor (example)",role:"Occupational therapist",phone:"",email:"",notes:"Thursdays at school"});
+  const t = todayKey(); let n = 0;
+  add({id:"a_s1",kind:"appt",ts:addDays(t,3)+"T15:30",with:"Dr. Chen (example)",purpose:"Check-up and sleep",location:"Main St clinic",questions:"Is 1 mg melatonin still right?\nAppetite is low in the mornings",after:""});
+  add({id:"a_s2",kind:"appt",ts:addDays(t,9)+"T09:00",with:"School team",purpose:"IEP progress meeting",location:"School",questions:"Ask for transition data from class",after:""});
+  add({id:"a_s3",kind:"appt",ts:addDays(t,-12)+"T10:00",with:"Dr. Chen (example)",purpose:"Follow-up",location:"Main St clinic",questions:"",after:"Keep current routine. Recheck in 2 weeks."});
+  const words = ["more juice","open please","bye bye","my turn","go car","help me","want ball","all done","ready set go","big truck"];
+  const wins = [["Said “I love you” without a prompt","Communication",true],["Tried a new food (pasta)","Self-care",false],["Played next to a friend at the park","Social",false],["Put on shoes by himself","Self-care",true],["Waited calmly in line at the store","Regulation",false],["Used the break card instead of melting down","Regulation",true],["Climbed the big slide","Motor",false],["Counted to 10","Learning",false]];
+  for (let d = 74; d >= 0; d--){
+    const k = addDays(t,-d), prog = (74-d)/74;
+    const sleep = Math.round((6 + prog*1.8 + rnd()*1.2)*2)/2;
+    add({id:"e_s"+(n++),kind:"entry",type:"day",ts:k+"T07:00",sleepHours:sleep,wakings:sleep<7?2:rnd()>0.6?1:0,mood:Math.max(1,Math.min(5,Math.round(sleep-4+rnd()))),appetite:pick(["OK","Good","Good","Poor"]),screenMin:Math.round(60+rnd()*90),activeMin:Math.round(20+rnd()*60),routines:["Morning routine","Brushed teeth",...(rnd()>0.4?["Bedtime routine"]:[]),...(rnd()>0.6?["Reading"]:[])],notes:""});
+    add({id:"e_s"+(n++),kind:"entry",type:"med",ts:k+"T19:30",medId:"m_s1",medName:"Melatonin",dose:"1 mg",response:prog>0.4?(rnd()>0.3?1:2):(rnd()>0.5?0:1),effects:rnd()>0.8?["Calmer"]:[],notes:""});
+    add({id:"e_s"+(n++),kind:"entry",type:"med",ts:k+"T07:45",medId:"m_s2",medName:"Morning med (example)",dose:"5 mg",response:rnd()>0.6?1:0,effects:rnd()>0.65?["Low appetite"]:[],notes:""});
+    const incidents = Math.max(0, Math.round((1-prog)*1.6 + (sleep<7?1:0) + rnd()-0.5));
+    for (let i = 0; i < incidents; i++){
+      const hr = pick(["08:10","15:40","16:20","18:05","12:30"]);
+      add({id:"e_s"+(n++),kind:"entry",type:"abc",ts:k+"T"+hr,ante:[pick(["Transition","Transition","Demand / task","Told \"no\"","Noise / crowd","Sensory overload"])],anteText:"",beh:[pick(["Crying / screaming","Dropping to floor","Refusal","Meltdown","Covering ears"])],behText:"",cons:[pick(["First-then used","Comforted","Break given","Visual support","Sensory break"])],consText:"",intensity:Math.max(1,Math.min(5,Math.round(4-prog*2+rnd()))),duration:Math.round(3+rnd()*10*(1-prog*0.5)),setting:pick(["Home","Home","School"]),func:pick(["Escape / avoid","Escape / avoid","Get item / activity","Sensory"]),notes:""});
+    }
+    if (d % 2 === 0) add({id:"e_s"+(n++),kind:"entry",type:"speech",ts:k+"T17:15",said:words[d % words.length],cats:[pick(["New phrase","Request","Spontaneous comment","Used a device / AAC"])],setting:pick(["Home","Therapy","Outing"]),prompt:pick(["Independent","Independent","Verbal prompt","Model"]),notes:""});
+    if (d % 3 === 0){
+      const tr = 10, c = Math.round(tr*(0.2+prog*0.45+rnd()*0.1));
+      add({id:"e_s"+(n++),kind:"entry",type:"iep",ts:k+"T14:00",goalId:"g_s1",correct:c,trials:tr,value:Math.round(c/tr*100),prompt:"Verbal prompt",notes:""});
+      add({id:"e_s"+(n++),kind:"entry",type:"iep",ts:k+"T09:00",goalId:"g_s3",value:Math.round(3+prog*4+rnd()),notes:""});
+    }
+    if (d % 4 === 1){ const c = Math.round(10*(0.3+prog*0.35)); add({id:"e_s"+(n++),kind:"entry",type:"iep",ts:k+"T11:00",goalId:"g_s2",correct:c,trials:10,value:c*10,prompt:"Gesture",notes:""}); }
+    const wd = new Date(k+"T12:00").getDay();
+    if (wd >= 1 && wd <= 5 && d % 2 === 1) add({id:"e_s"+(n++),kind:"entry",type:"school",ts:k+"T19:00",skind:pick(["Reading","Reading","Homework"]),title:pick(["Bedtime story","Library book","Math worksheet"]),detail:"",minutes:Math.round(10+rnd()*15),grade:"",rating:pick([3,4,4,5]),notes:""});
+    if (d === 40 || d === 41) add({id:"e_s"+(n++),kind:"entry",type:"health",ts:k+"T08:00",event:d===41?"Fever":"Feeling unwell",symptoms:["Fever","Runny nose"],temp:d===41?101.4:99.8,tempUnit:"°F",medGiven:"",height:"",weight:"",missed:true,notes:""});
+    if (d === 12) add({id:"e_s"+(n++),kind:"entry",type:"health",ts:k+"T10:30",event:"Growth check",symptoms:[],temp:null,tempUnit:"°F",medGiven:"",height:"42 in",weight:"38 lb",missed:false,notes:"Annual check-up"});
+    if (d === 5) add({id:"e_s"+(n++),kind:"entry",type:"school",ts:k+"T15:30",skind:"Teacher note",title:"Note from Ms. Lee",detail:"Great day in circle time. Used his words to ask for a turn.",minutes:null,grade:"",rating:5,notes:""});
+
+    if (wd === 2) add({id:"e_s"+(n++),kind:"entry",type:"therapy",ts:k+"T16:00",therapy:"Speech",provider:"Ms. Rivera (example)",minutes:45,worked:"2-word requests with snacks and bubbles",rating:pick([3,4,4,5]),practice:pick(["Hold snack until he says “want ___”","Practice “my turn” during games","Model 2-word phrases at bath time"]),notes:""});
+    if (wd === 4) add({id:"e_s"+(n++),kind:"entry",type:"therapy",ts:k+"T10:30",therapy:"Occupational (OT)",provider:"Mr. Okafor (example)",minutes:30,worked:"Fine motor, zippers and buttons; sensory diet",rating:pick([3,4,5]),practice:pick(["5 minutes of play-dough daily","Wall push-ups before homework","Practice the coat zipper"]),notes:""});
+    if (d % 9 === 4){ const w = wins[(d/9|0) % wins.length]; add({id:"e_s"+(n++),kind:"entry",type:"win",ts:k+"T18:30",title:w[0],cat:w[1],first:w[2],notes:""}); }
+  }
+  return it;
+}
+
+/* ---------- status, toast, sheet ---------- */
+function setStatus(state){
+  const el = $("#status"); const txt = el.querySelector("span");
+  el.classList.toggle("ok", mode === "cloud" || (mode === "local" && !sample));
+  if (state === "connecting") txt.textContent = "Connecting…";
+  else if (state === "slow") txt.textContent = "Can't reach your account yet";
+  else if (sample) txt.textContent = "Examples, not saved";
+  else if (mode === "cloud") txt.textContent = "Synced to your account";
+  else if (mode === "memory") txt.textContent = "Not saved: back up";
+  else txt.textContent = "Saved on this device";
+}
+let toastT;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 3000); }
+let stopDictation = null;
+function openSheet(title, html, onReady){
+  if (stopDictation){ stopDictation(); stopDictation = null; }
+  const sh = $("#sheet");
+  sh.innerHTML = `<header><h2 id="sheetTitle">${esc(title)}</h2><button class="x" type="button" aria-label="Close" data-close>×</button></header>${html}`;
+  $("#backdrop").classList.add("open");
+  sh.scrollTop = 0;
+  sh.querySelector("[data-close]").addEventListener("click", closeSheet);
+  if (onReady) onReady(sh);
+  const f = sh.querySelector("input:not([type=file]):not([type=checkbox]):not([type=radio]),select,textarea");
+  if (f && window.matchMedia("(pointer:fine)").matches) setTimeout(()=>f.focus({preventScroll:true}), 30);
+}
+function closeSheet(){ if (stopDictation){ stopDictation(); stopDictation = null; } $("#backdrop").classList.remove("open"); $("#sheet").innerHTML = ""; }
+function askConfirm(msg, okLabel, onOk){
+  openSheet("Are you sure?", `<p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" type="button" data-close2>Cancel</button><button class="btn danger" type="button" data-ok>${esc(okLabel)}</button></div>`, sh => {
+    sh.querySelector("[data-close2]").onclick = closeSheet;
+    sh.querySelector("[data-ok]").onclick = () => { closeSheet(); onOk(); };
+  });
+}
+
+/* ---------- form helpers ---------- */
+let fid = 0;
+const chipLabel = (type, name, v, on) => { const id = `c${fid++}`; return `<label for="${id}"><input type="${type}" id="${id}" name="${name}" value="${esc(v)}" ${on?"checked":""}><span>${esc(v)}</span></label>`; };
+/* chips with an "add your own" box; new options are remembered for this child */
+function chips(name, listKey, sel=[], addable=true){
+  const list = uniq([...opts(listKey), ...sel]);
+  return `<div class="chips" data-chips="${name}" data-list="${listKey}">${list.map(v => chipLabel("checkbox", name, v, sel.includes(v))).join("")}</div>${addable?`<div class="addchip"><input type="text" placeholder="Add your own" data-addfor="${name}" aria-label="Add your own option" autocomplete="off"><button type="button" data-addbtn="${name}">Add</button></div>`:""}`;
+}
+function radios(name, list, sel){ return `<div class="chips">${uniq([...list, sel]).map(v => chipLabel("radio", name, v, sel===v)).join("")}</div>`; }
+const field = (label, inner, hint="") => `<div class="field"><span class="l">${label}${hint?` <span class="hint">${hint}</span>`:""}</span>${inner}</div>`;
+const input = (name, val="", type="text", extra="") => `<input type="${type}" id="f_${name}" name="${name}" value="${esc(val)}" ${extra}>`;
+const textarea = (name, val="", ph="") => `<textarea id="f_${name}" name="${name}" placeholder="${esc(ph)}">${esc(val)}</textarea>`;
+const foot = (isEdit, again) => `<div class="formfoot"><span class="row">${isEdit?`<button type="button" class="btn danger sm" data-del>Delete</button>`:""}${isEdit && again?`<button type="button" class="btn ghost sm" data-again>Log again now</button>`:""}</span><button class="btn" type="submit">Save</button></div>`;
+const micBtn = id => `<button type="button" class="mic" data-mic="${id}">🎤 Speak</button>`;
+
+function wireAddChips(form, added){
+  form.querySelectorAll("[data-addbtn]").forEach(btn => {
+    const name = btn.dataset.addbtn, inp = form.querySelector(`[data-addfor="${name}"]`), box = form.querySelector(`[data-chips="${name}"]`);
+    const go = () => {
+      const v = inp.value.trim(); if (!v) return;
+      const existing = [...box.querySelectorAll("input")].find(i => i.value.toLowerCase() === v.toLowerCase());
+      if (existing){ existing.checked = true; }
+      else { box.insertAdjacentHTML("beforeend", chipLabel("checkbox", name, v, true)); (added[box.dataset.list] = added[box.dataset.list] || []).push(v); }
+      inp.value = ""; inp.focus();
+    };
+    btn.addEventListener("click", go);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); go(); } });
+  });
+}
+function rememberCustom(added){
+  const keys = Object.keys(added); if (!keys.length) return;
+  const custom = {...((S.kid && S.kid.custom) || {})};
+  keys.forEach(k => { custom[k] = uniq([...(custom[k]||[]), ...added[k]]); });
+  updateKid({custom});
+}
+
+function wireMic(sh, targetId){
+  const btn = sh.querySelector(`[data-mic="${targetId}"]`);
+  sh.querySelectorAll("[data-mic]").forEach(b => { if (b !== btn) b.remove(); });
+  if (!btn) return;
+  const ta = sh.querySelector("#"+targetId);
+  // Claude dictation inside Claude; the browser's own speech recognition elsewhere
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!dictation && !SR){ btn.remove(); return; }
+  let base = "", listening = false, rec = null;
+  const setBtn = on => { listening = on; btn.classList.toggle("on", on); btn.textContent = on ? "Stop" : "🎤 Speak"; };
+  if (dictation){
+    const offs = [];
+    const on = (fn, cb) => { try { const u = fn.call(dictation, cb); if (typeof u === "function") offs.push(u); } catch(e){} };
+    on(dictation.onPartial, ({text}) => { ta.value = base + text; });
+    on(dictation.onFinal, ({text}) => { base = base + text + " "; ta.value = base; });
+    on(dictation.onState, ({state}) => setBtn(state === "listening"));
+    btn.addEventListener("click", () => {
+      if (listening){ dictation.stop().catch(()=>{}); return; }
+      base = ta.value ? ta.value.replace(/\s*$/," ") : "";
+      dictation.start().catch(err => { if (err && err.code === "not_granted") btn.remove(); });
+    });
+    stopDictation = () => { if (listening) dictation.stop().catch(()=>{}); offs.forEach(f=>{try{f();}catch(e){}}); };
+  } else {
+    btn.addEventListener("click", () => {
+      if (listening && rec){ rec.stop(); return; }
+      try {
+        rec = new SR(); rec.interimResults = true; rec.continuous = true; rec.lang = navigator.language || "en-US";
+        base = ta.value ? ta.value.replace(/\s*$/," ") : "";
+        rec.onresult = ev => { let fin = "", tmp = ""; for (let i = ev.resultIndex; i < ev.results.length; i++){ const r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } if (fin) base += fin.trim() + " "; ta.value = base + tmp; };
+        rec.onend = () => setBtn(false); rec.onerror = () => setBtn(false);
+        rec.start(); setBtn(true);
+      } catch(e){ btn.remove(); }
+    });
+    stopDictation = () => { if (rec && listening) try { rec.stop(); } catch(e){} };
+  }
+}
+
+/* resize a picked photo to a small JPEG data URL so it fits storage */
+function photoToDataURL(file, max=900, q=0.72){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => { const s = Math.min(1, max/Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", q)); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("image")); };
+    img.src = url;
+  });
+}
+
+/* ---------- entry forms ---------- */
+function openEntry(type, existing, presetGoal){
+  const e = existing || {};
+  const isEdit = !!existing;
+  let body = "";
+  const when = () => field("When", input("ts", e.ts || nowLocal(), "datetime-local", "required"));
+  if (type === "med"){
+    const dl = `<datalist id="medlist">${S.meds.map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist>`;
+    const defMed = e.medName || (S.meds[0] && S.meds[0].name) || "";
+    const defDose = e.dose ?? ((S.meds.find(m=>m.name===defMed)||{}).dose || "");
+    body = `<div class="two">${field("Medication", input("medName", defMed, "text", 'list="medlist" required autocomplete="off"')+dl)}${field("Dose given", input("dose", defDose))}</div>
+      ${when()}
+      ${field("How did it seem to work?", `<div class="scale">${RESP.map(([v,l]) => { const id=`c${fid++}`; return `<label for="${id}"><input type="radio" id="${id}" name="response" value="${v}" ${(e.response ?? 0)===v?"checked":""}><span><b>${signed(v)||"0"}</b>${l}</span></label>`; }).join("")}</div>`)}
+      ${field("Side effects or changes noticed", chips("effects", "effects", e.effects||[]))}
+      ${field(`Notes ${micBtn("f_notes")}`, textarea("notes", e.notes, "e.g. fell asleep 40 min after dose"))}`;
+  } else if (type === "speech"){
+    body = `${field(`What was said or signed ${micBtn("f_said")}`, textarea("said", e.said, "Write it the way it sounded, e.g. “ba” for ball"))}
+      ${when()}
+      ${field("Type", chips("cats", "speechCat", e.cats||[]))}
+      ${field("Level of help", radios("prompt", OPT.prompt, e.prompt || "Independent"))}
+      ${field("Where", radios("setting", OPT.setting, e.setting || "Home"))}
+      ${field("Notes", textarea("notes", e.notes, "Context, who they said it to, etc."))}`;
+  } else if (type === "abc"){
+    body = `${when()}
+      ${field("A · Antecedent", chips("ante", "ante", e.ante||[]) + input("anteText", e.anteText, "text", 'placeholder="What happened right before? (optional)" style="margin-top:8px"'), "what happened just before")}
+      ${field("B · Behavior", chips("beh", "beh", e.beh||[]) + input("behText", e.behText, "text", 'placeholder="Describe what you saw (optional)" style="margin-top:8px"'), "what they did")}
+      ${field("C · Consequence", chips("cons", "cons", e.cons||[]) + input("consText", e.consText, "text", 'placeholder="What happened right after? (optional)" style="margin-top:8px"'), "what happened right after")}
+      <div class="two">${field("Intensity", `<select id="f_intensity" name="intensity">${[1,2,3,4,5].map(v=>`<option value="${v}" ${(e.intensity??3)===v?"selected":""}>${v} – ${["Mild","Low","Moderate","High","Severe"][v-1]}</option>`).join("")}</select>`)}${field("Duration", input("duration", e.duration ?? "", "number", 'min="0" inputmode="numeric" placeholder="minutes"'))}</div>
+      ${field("Where", radios("setting", OPT.setting, e.setting || "Home"))}
+      ${field("Best guess at why", radios("func", OPT.func, e.func || "Unsure"), "function")}
+      ${field(`Notes ${micBtn("f_notes")}`, textarea("notes", e.notes, ""))}`;
+  } else if (type === "iep"){
+    const goals = S.goals.filter(g => g.active !== false || g.id === e.goalId);
+    if (!goals.length){
+      openSheet(TYPES.iep.label, `<p>Add an IEP goal first. Then you can log data against it.</p><div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-addgoal>Add a goal</button></div>`, sh => { sh.querySelector("[data-addgoal]").onclick = () => openGoal(); });
+      return;
+    }
+    const gsel = e.goalId || presetGoal || goals[0].id;
+    body = `${field("Goal", `<select id="f_goalId" name="goalId">${goals.map(g=>`<option value="${g.id}" ${g.id===gsel?"selected":""}>${esc(g.area)}: ${esc(g.text)}</option>`).join("")}</select>`)}
+      ${when()}
+      <div id="measureBox"></div>
+      ${field("Level of help", radios("prompt", OPT.prompt, e.prompt || "Independent"))}
+      ${field("Notes", textarea("notes", e.notes, "Who collected it, what activity, etc."))}`;
+  } else if (type === "day"){
+    body = `${field("Date", input("ts", e.ts ? dayKey(e.ts) : todayKey(), "date", "required"))}
+      <div class="two">${field("Sleep last night", input("sleepHours", e.sleepHours ?? "", "number", 'min="0" max="24" step="0.5" inputmode="decimal" placeholder="hours"'))}${field("Night wakings", input("wakings", e.wakings ?? "", "number", 'min="0" inputmode="numeric" placeholder="0"'))}</div>
+      ${field("How was the day overall?", `<div class="scale">${OPT.mood.map((l,i) => { const id=`c${fid++}`; return `<label for="${id}"><input type="radio" id="${id}" name="mood" value="${i+1}" ${(e.mood ?? 3)===i+1?"checked":""}><span><b>${i+1}</b>${l}</span></label>`; }).join("")}</div>`)}
+      ${field("Appetite", radios("appetite", OPT.appetite, e.appetite || "OK"))}
+      <div class="two">${field("Screen time", input("screenMin", e.screenMin ?? "", "number", 'min="0" inputmode="numeric" placeholder="minutes"'))}${field("Active play", input("activeMin", e.activeMin ?? "", "number", 'min="0" inputmode="numeric" placeholder="minutes"'))}</div>
+      ${field("Routines done", chips("routines", "routines", e.routines||[]))}
+      ${field(`Notes ${micBtn("f_notes")}`, textarea("notes", e.notes, "Illness, school events, routine changes…"))}`;
+  } else if (type === "health"){
+    body = `${field("What happened", radios("event", OPT.healthEvent, e.event || "Feeling unwell"))}
+      ${when()}
+      ${field("Symptoms", chips("symptoms", "symptoms", e.symptoms||[]))}
+      <div class="two">${field("Temperature", input("temp", e.temp ?? "", "number", 'step="0.1" inputmode="decimal" placeholder="e.g. 101.2"'))}${field("Unit", radios("tempUnit", ["°F","°C"], e.tempUnit || "°F"))}</div>
+      ${field("Medicine given", input("medGiven", e.medGiven, "text", 'placeholder="Name and amount, as on the label or prescription" autocomplete="off"'), "optional")}
+      <div class="two">${field("Height", input("height", e.height ?? "", "text", 'placeholder="e.g. 42 in"'))}${field("Weight", input("weight", e.weight ?? "", "text", 'placeholder="e.g. 38 lb"'))}</div>
+      ${field("Kept home from school", radios("missed", ["No","Yes"], e.missed ? "Yes" : "No"))}
+      ${field(`Notes ${micBtn("f_notes")}`, textarea("notes", e.notes, "What the doctor said, how they're doing"))}
+      <p class="small muted" style="margin:0 0 12px">This is a log, not medical advice. For dosing, follow the label or your doctor. Call your doctor or emergency services if you're worried.</p>`;
+  } else if (type === "school"){
+    body = `${field("Type", radios("skind", OPT.schoolKind, e.skind || "Teacher note"))}
+      ${when()}
+      ${field("Subject or title", input("title", e.title, "text", 'placeholder="e.g. Math, Note from Ms. Lee" autocomplete="off"'))}
+      ${field(`Details ${micBtn("f_detail")}`, textarea("detail", e.detail, "What the teacher said, what the homework was, book title…"))}
+      <div class="two">${field("Minutes", input("minutes", e.minutes ?? "", "number", 'min="0" inputmode="numeric"'), "homework or reading")}${field("Grade or score", input("grade", e.grade, "text", 'placeholder="optional"'))}</div>
+      ${field("How did it go?", `<div class="scale">${["Rough","Hard","OK","Good","Great"].map((l,i) => { const id=`c${fid++}`; return `<label for="${id}"><input type="radio" id="${id}" name="rating" value="${i+1}" ${(e.rating ?? 4)===i+1?"checked":""}><span><b>${i+1}</b>${l}</span></label>`; }).join("")}</div>`)}
+      ${field("Notes", textarea("notes", e.notes, ""))}`;
+  } else if (type === "therapy"){
+    const dl = `<datalist id="provlist">${S.providers.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>`;
+    const last = S.entries.find(x => x.type === "therapy");
+    body = `${field("Type of therapy", radios("therapy", OPT.therapyType, e.therapy || (last && last.therapy) || "Speech"))}
+      <div class="two">${field("Therapist", input("provider", e.provider ?? (last && last.provider) ?? "", "text", 'list="provlist" autocomplete="off"')+dl)}${field("Minutes", input("minutes", e.minutes ?? "", "number", 'min="0" inputmode="numeric"'))}</div>
+      ${when()}
+      ${field("What they worked on", textarea("worked", e.worked, "e.g. 2-word requests, zippers, turn-taking"))}
+      ${field("How did it go?", `<div class="scale">${["Rough","Hard","OK","Good","Great"].map((l,i) => { const id=`c${fid++}`; return `<label for="${id}"><input type="radio" id="${id}" name="rating" value="${i+1}" ${(e.rating ?? 4)===i+1?"checked":""}><span><b>${i+1}</b>${l}</span></label>`; }).join("")}</div>`)}
+      ${field(`Home practice ${micBtn("f_practice")}`, textarea("practice", e.practice, "What the therapist asked you to do at home"))}
+      ${field("Notes", textarea("notes", e.notes, ""))}`;
+  } else if (type === "win"){
+    body = `${field(`What happened? ${micBtn("f_title")}`, textarea("title", e.title, "e.g. Said “bye” to the bus driver"))}
+      ${field("Date", input("ts", e.ts ? dayKey(e.ts) : todayKey(), "date", "required"))}
+      ${field("Area", radios("cat", OPT.winCat, e.cat || "Communication"))}
+      <label class="row small" for="f_first" style="gap:8px;margin-bottom:14px"><input type="checkbox" id="f_first" name="first" ${e.first?"checked":""} style="width:20px;height:20px;accent-color:var(--accent)"> <b>This was a first!</b></label>
+      ${field("Photo", `<input type="file" id="f_photo" accept="image/*"><div id="photoPrev">${e.photo?`<img class="photo" src="${e.photo}" alt="Photo for this win"><button type="button" class="btn ghost sm" data-rmphoto style="margin-top:6px">Remove photo</button>`:""}</div>`, "optional")}
+      ${field("Notes", textarea("notes", e.notes, ""))}`;
+  }
+  const added = {};
+  let photo = e.photo || "";
+  openSheet((isEdit?"Edit: ":"")+TYPES[type].label, `<form id="entryForm" novalidate>${body}${foot(isEdit, !["day","win"].includes(type))}</form>`, sh => {
+    const form = sh.querySelector("#entryForm");
+    wireAddChips(form, added);
+    if (type === "med"){
+      const mn = form.querySelector("#f_medName"), dz = form.querySelector("#f_dose");
+      mn.addEventListener("change", () => { const m = S.meds.find(x => x.name.toLowerCase() === mn.value.trim().toLowerCase()); if (m && m.dose) dz.value = m.dose; });
+    }
+    wireMic(sh, type === "speech" ? "f_said" : type === "therapy" ? "f_practice" : type === "win" ? "f_title" : type === "school" ? "f_detail" : "f_notes");
+    if (type === "iep"){
+      const box = form.querySelector("#measureBox"), sel = form.querySelector("#f_goalId");
+      const draw = () => {
+        const g = S.goals.find(x => x.id === sel.value) || {};
+        const same = g.id === e.goalId;
+        if (g.measure === "percent") box.innerHTML = `<div class="two">${field("Correct", input("correct", same?(e.correct??""):"", "number", 'min="0" inputmode="numeric" required'))}${field("Out of (trials)", input("trials", same?(e.trials??10):10, "number", 'min="1" inputmode="numeric" required'))}</div>`;
+        else box.innerHTML = field(OPT.measure[g.measure] || "Value", input("value", same?(e.value??""):"", "number", `min="0" ${g.measure==="rating"?'max="5"':""} step="any" inputmode="decimal" required`));
+      };
+      sel.addEventListener("change", draw); draw();
+    }
+    if (type === "win"){
+      const fi = form.querySelector("#f_photo"), prev = form.querySelector("#photoPrev");
+      const wireRm = () => { const rm = prev.querySelector("[data-rmphoto]"); if (rm) rm.onclick = () => { photo = ""; prev.innerHTML = ""; fi.value = ""; }; };
+      wireRm();
+      fi.addEventListener("change", async () => {
+        if (!fi.files[0]) return;
+        try { photo = await photoToDataURL(fi.files[0]); prev.innerHTML = `<img class="photo" src="${photo}" alt="Photo for this win"><button type="button" class="btn ghost sm" data-rmphoto style="margin-top:6px">Remove photo</button>`; wireRm(); }
+        catch(err){ toast("That photo couldn't be opened. Try a JPEG or PNG."); }
+      });
+    }
+    const del = form.querySelector("[data-del]");
+    if (del) del.onclick = () => askConfirm("Delete this entry? This can't be undone.", "Delete", () => { removeItem(e.id); toast("Entry deleted"); });
+    const again = form.querySelector("[data-again]");
+    if (again) again.onclick = () => { const o = {...plain(e), id: uid("e_"), ts: nowLocal()}; closeSheet(); save(o); toast("Logged again for now. Tap it to adjust."); };
+    form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const get = k => (fd.get(k) ?? "").toString().trim();
+      let ts = get("ts");
+      if (!ts){ toast("Add a date."); return; }
+      if (type === "day") ts += "T07:00";
+      if (type === "win") ts += e.ts ? e.ts.slice(10) : "T" + nowLocal().slice(11);
+      const o = {id: e.id || uid("e_"), kind:"entry", type, ts, notes:get("notes"), childId: e.childId || curChild};
+      if (type === "med"){
+        o.medName = get("medName"); if (!o.medName){ toast("Enter the medication name."); return; }
+        const m = S.meds.find(x => x.name.toLowerCase() === o.medName.toLowerCase());
+        o.medId = m ? m.id : ""; o.dose = get("dose"); o.response = Number(get("response") || 0); o.effects = fd.getAll("effects");
+      } else if (type === "speech"){
+        o.said = get("said"); o.cats = fd.getAll("cats"); o.prompt = get("prompt"); o.setting = get("setting");
+        if (!o.said && !o.cats.length){ toast("Write what was said, or pick a type."); return; }
+      } else if (type === "abc"){
+        o.ante = fd.getAll("ante"); o.anteText = get("anteText"); o.beh = fd.getAll("beh"); o.behText = get("behText");
+        o.cons = fd.getAll("cons"); o.consText = get("consText"); o.intensity = Number(get("intensity")||3);
+        o.duration = get("duration") === "" ? null : Number(get("duration")); o.setting = get("setting"); o.func = get("func");
+        if (!o.beh.length && !o.behText){ toast("Describe the behavior, or pick one."); return; }
+      } else if (type === "iep"){
+        o.goalId = get("goalId"); o.prompt = get("prompt");
+        const g = S.goals.find(x => x.id === o.goalId) || {};
+        if (g.measure === "percent"){
+          const c = Number(get("correct")), t = Number(get("trials"));
+          if (!(t > 0) || get("correct") === "" || c < 0 || c > t){ toast("Enter correct responses (no more than the number of trials)."); return; }
+          o.correct = c; o.trials = t; o.value = Math.round(c/t*100);
+        } else {
+          if (get("value") === ""){ toast("Enter a value."); return; }
+          o.value = Number(get("value"));
+        }
+      } else if (type === "day"){
+        o.sleepHours = get("sleepHours") === "" ? null : Number(get("sleepHours"));
+        o.wakings = get("wakings") === "" ? null : Number(get("wakings"));
+        o.mood = Number(get("mood") || 3); o.appetite = get("appetite");
+        o.screenMin = get("screenMin") === "" ? null : Number(get("screenMin"));
+        o.activeMin = get("activeMin") === "" ? null : Number(get("activeMin"));
+        o.routines = fd.getAll("routines");
+        const dup = !isEdit && S.entries.find(x => x.type === "day" && dayKey(x.ts) === dayKey(ts));
+        if (dup) o.id = dup.id;
+      } else if (type === "health"){
+        o.event = get("event"); o.symptoms = fd.getAll("symptoms");
+        o.temp = get("temp") === "" ? null : Number(get("temp")); o.tempUnit = get("tempUnit");
+        o.medGiven = get("medGiven"); o.height = get("height"); o.weight = get("weight"); o.missed = get("missed") === "Yes";
+      } else if (type === "school"){
+        o.skind = get("skind"); o.title = get("title"); o.detail = get("detail");
+        o.minutes = get("minutes") === "" ? null : Number(get("minutes")); o.grade = get("grade"); o.rating = Number(get("rating") || 4);
+        if (!o.title && !o.detail){ toast("Add a title or some details."); return; }
+      } else if (type === "therapy"){
+        o.therapy = get("therapy"); o.provider = get("provider"); o.minutes = get("minutes") === "" ? null : Number(get("minutes"));
+        o.worked = get("worked"); o.rating = Number(get("rating") || 4); o.practice = get("practice");
+      } else if (type === "win"){
+        o.title = get("title"); if (!o.title){ toast("Write what happened."); return; }
+        o.cat = get("cat"); o.first = !!fd.get("first"); o.photo = photo || "";
+      }
+      closeSheet();
+      if (Object.keys(added).length) rememberCustom(added);
+      if (type === "med" && !o.medId){ const nm = {id:uid("m_"), kind:"med", name:o.medName, dose:o.dose, schedule:"", childId:curChild}; o.medId = nm.id; save(nm, true); }
+      if (type === "therapy" && o.provider && !S.providers.some(p => p.name.toLowerCase() === o.provider.toLowerCase())){
+        const role = {"Speech":"Speech therapist","Occupational (OT)":"Occupational therapist","ABA / behavior":"Behavior therapist / BCBA","Physical (PT)":"Physical therapist"}[o.therapy] || "Other";
+        save({id:uid("p_"), kind:"provider", name:o.provider, role, phone:"", email:"", notes:"", childId:curChild}, true);
+      }
+      save(o);
+      toast(isEdit ? "Entry updated" : type === "win" ? "Win saved 🎉" : "Saved");
+    });
+  });
+}
+
+function openGoal(existing){
+  const g = existing || {};
+  openSheet(existing ? "Edit IEP goal" : "Add IEP goal", `<form id="goalForm" novalidate>
+    ${field("Area", radios("area", OPT.area, g.area || "Communication"))}
+    ${field("Goal", textarea("text", g.text, "Copy the goal wording from the IEP"))}
+    ${field("How it's measured", `<select id="f_measure" name="measure">${Object.entries(OPT.measure).map(([k,v])=>`<option value="${k}" ${(g.measure||"percent")===k?"selected":""}>${v}</option>`).join("")}</select>`)}
+    <div class="two">${field("Baseline", input("baseline", g.baseline ?? "", "number", 'step="any" inputmode="decimal"'))}${field("Target", input("target", g.target ?? "", "number", 'step="any" inputmode="decimal"'))}</div>
+    ${field("Target date", input("due", g.due || "", "date"), "optional")}
+    ${existing ? field("Status", radios("active", ["Active","Met / archived"], g.active === false ? "Met / archived" : "Active")) : ""}
+    ${foot(!!existing)}</form>`, sh => {
+    const form = sh.querySelector("#goalForm");
+    const del = form.querySelector("[data-del]");
+    if (del) del.onclick = () => askConfirm("Delete this goal? Its data points stay in your log.", "Delete goal", () => { removeItem(g.id); toast("Goal deleted"); });
+    form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const fd = new FormData(form); const get = k => (fd.get(k) ?? "").toString().trim();
+      if (!get("text")){ toast("Enter the goal wording."); return; }
+      const num = k => get(k) === "" ? null : Number(get(k));
+      const o = {id:g.id || uid("g_"), kind:"goal", area:get("area"), text:get("text"), measure:get("measure"), baseline:num("baseline"), target:num("target"), due:get("due"), active: get("active") ? get("active") === "Active" : true, created: g.created || nowLocal(), childId: g.childId || curChild};
+      closeSheet(); save(o); toast(existing ? "Goal updated" : "Goal added");
+    });
+  });
+}
+
+function openMed(existing){
+  const m = existing || {};
+  openSheet(existing ? "Edit medication" : "Add medication", `<form id="medForm" novalidate>
+    ${field("Name", input("name", m.name, "text", 'required autocomplete="off"'))}
+    <div class="two">${field("Usual dose", input("dose", m.dose))}${field("When", input("schedule", m.schedule, "text", 'placeholder="e.g. Breakfast"'))}</div>
+    ${field("Started on", input("start", m.start || "", "date"), "optional")}
+    ${foot(!!existing)}</form>`, sh => {
+    const form = sh.querySelector("#medForm");
+    const del = form.querySelector("[data-del]");
+    if (del) del.onclick = () => askConfirm("Remove this medication from your list? Past logs stay.", "Remove", () => { removeItem(m.id); toast("Removed"); });
+    form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const fd = new FormData(form); const get = k => (fd.get(k) ?? "").toString().trim();
+      if (!get("name")){ toast("Enter a name."); return; }
+      closeSheet(); save({id:m.id || uid("m_"), kind:"med", name:get("name"), dose:get("dose"), schedule:get("schedule"), start:get("start"), childId: m.childId || curChild});
+      toast("Saved");
+    });
+  });
+}
+
+function openProvider(existing){
+  const p = existing || {};
+  openSheet(existing ? "Edit care team member" : "Add to care team", `<form id="provForm" novalidate>
+    ${field("Name", input("name", p.name, "text", 'required autocomplete="off" placeholder="e.g. Ms. Rivera"'))}
+    ${field("Role", radios("role", OPT.role, p.role || "Speech therapist"))}
+    <div class="two">${field("Phone", input("phone", p.phone, "tel", 'autocomplete="off"'))}${field("Email", input("email", p.email, "email", 'autocomplete="off"'))}</div>
+    ${field("Notes", textarea("notes", p.notes, "Schedule, office, portal login hint, etc."))}
+    ${foot(!!existing)}</form>`, sh => {
+    const form = sh.querySelector("#provForm");
+    const del = form.querySelector("[data-del]");
+    if (del) del.onclick = () => askConfirm("Remove this person from the care team?", "Remove", () => { removeItem(p.id); toast("Removed"); });
+    form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const fd = new FormData(form); const get = k => (fd.get(k) ?? "").toString().trim();
+      if (!get("name")){ toast("Enter a name."); return; }
+      closeSheet(); save({id:p.id || uid("p_"), kind:"provider", name:get("name"), role:get("role"), phone:get("phone"), email:get("email"), notes:get("notes"), childId: p.childId || curChild});
+      toast("Saved");
+    });
+  });
+}
+
+function openAppt(existing){
+  const a = existing || {};
+  const dl = `<datalist id="provlist2">${S.providers.map(p=>`<option value="${esc(p.name)}">`).join("")}<option value="School team"></datalist>`;
+  const past = a.ts && a.ts < nowLocal();
+  openSheet(existing ? "Appointment" : "Add appointment", `<form id="apptForm" novalidate>
+    ${field("When", input("ts", a.ts || (todayKey()+"T09:00"), "datetime-local", "required"))}
+    ${field("With", input("with", a.with, "text", 'list="provlist2" autocomplete="off" placeholder="Doctor, therapist or school"') + dl)}
+    <div class="two">${field("Purpose", input("purpose", a.purpose, "text", 'placeholder="e.g. Check-up"'))}${field("Where", input("location", a.location))}</div>
+    ${field("Questions to ask", textarea("questions", a.questions, "Write questions as you think of them"))}
+    ${field(`Notes from the visit ${micBtn("f_after")}`, textarea("after", a.after, past ? "What was said, next steps" : "Fill this in after the visit"))}
+    ${(!downloads && canAnchor()) ? `<button type="button" class="btn ghost sm" data-ics style="margin-bottom:10px">Add to my calendar</button>` : ""}
+    ${foot(!!existing)}</form>`, sh => {
+    const form = sh.querySelector("#apptForm");
+    wireMic(sh, "f_after");
+    const del = form.querySelector("[data-del]");
+    if (del) del.onclick = () => askConfirm("Delete this appointment?", "Delete", () => { removeItem(a.id); toast("Deleted"); });
+    const collect = () => { const fd = new FormData(form); const get = k => (fd.get(k) ?? "").toString().trim(); return {id:a.id || uid("a_"), kind:"appt", ts:get("ts"), with:get("with"), purpose:get("purpose"), location:get("location"), questions:get("questions"), after:get("after"), childId: a.childId || curChild}; };
+    const ics = form.querySelector("[data-ics]");
+    if (ics) ics.onclick = () => { const o = collect(); if (!o.ts) return; saveFile(`appointment-${dayKey(o.ts)}.ics`, makeICS(o), "Calendar file saved"); };
+    form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const o = collect(); if (!o.ts){ toast("Add a date and time."); return; }
+      closeSheet(); save(o); toast("Saved");
+    });
+  });
+}
+function makeICS(a){
+  const d = new Date(a.ts), e = new Date(d.getTime() + 60*60000);
+  const f = x => x.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  const t = s => String(s||"").replace(/([,;\\])/g,"\\$1").replace(/\n/g,"\\n");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Spectrum Notes//EN","BEGIN:VEVENT",`UID:${a.id}@spectrumnotes`,`DTSTAMP:${f(new Date())}`,`DTSTART:${f(d)}`,`DTEND:${f(e)}`,`SUMMARY:${t([a.purpose, a.with].filter(Boolean).join(" – ") || "Appointment")}`,`LOCATION:${t(a.location)}`,`DESCRIPTION:${t(a.questions ? "Questions to ask:\n"+a.questions : "")}`,"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:Appointment","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+}
+
+/* ---------- children & setup by need ---------- */
+function defaultTrackers(needs){
+  const has = n => needs.includes(n);
+  const onlyNone = needs.length > 0 && needs.every(n => n === "none");
+  if (onlyNone) return {abc:true, day:true, health:true, school:true, win:true, therapy:false, iep:false, speech:false, med:false};
+  return {abc:true, day:true, health:true, school:true, win:true, therapy:true, iep:true,
+    speech: has("autism") || has("speech") || has("devdelay") || has("other") || !needs.length,
+    med: has("adhd") || has("anxiety") || has("tics") || has("other") || !needs.length};
+}
+function setupForm(k, isNew){
+  const needs = k.needs || [];
+  const tr = k.trackers || defaultTrackers(needs);
+  return `<form id="setupForm" novalidate>
+    ${field("Child's name", input("kname", k.name || "", "text", 'placeholder="First name or nickname" autocomplete="off"'), "stays on your device")}
+    ${field("What are you tracking for?", `<div class="needs">${NEEDS.map(([v,l]) => `<label><input type="checkbox" name="needs" value="${v}" ${needs.includes(v)?"checked":""}>${l}</label>`).join("")}</div>`, "pick any; you can change this later")}
+    ${field("Trackers to show", `<div class="needs" id="trk">${Object.entries(TYPES).map(([t,v]) => `<label><input type="checkbox" name="trk" value="${t}" ${tr[t]!==false?"checked":""}>${v.short}</label>`).join("")}</div>`)}
+    <p class="small muted" style="margin:0 0 12px">Choices in each form adapt to what you pick. You can also add your own options any time with “Add your own”.</p>
+    <div class="formfoot"><span></span><button class="btn" type="submit">${isNew ? "Start logging" : "Save"}</button></div>
+  </form>`;
+}
+function wireSetup(sh, onSave){
+  const form = sh.querySelector("#setupForm");
+  form.querySelectorAll('[name="needs"]').forEach(cb => cb.addEventListener("change", () => {
+    const needs = [...form.querySelectorAll('[name="needs"]:checked')].map(x => x.value);
+    const d = defaultTrackers(needs);
+    form.querySelectorAll('[name="trk"]').forEach(x => { if (x.value in d) x.checked = d[x.value]; });
+  }));
+  form.addEventListener("submit", ev => {
+    ev.preventDefault();
+    const name = form.querySelector("#f_kname").value.trim();
+    const needs = [...form.querySelectorAll('[name="needs"]:checked')].map(x => x.value);
+    const on = [...form.querySelectorAll('[name="trk"]:checked')].map(x => x.value);
+    const trackers = Object.fromEntries(Object.keys(TYPES).map(t => [t, on.includes(t)]));
+    if (!on.length){ toast("Pick at least one tracker."); return; }
+    onSave({name, needs, trackers});
+  });
+}
+function openSetup(isNew){
+  if (isNew) clearSamples();
+  openSheet(isNew ? `Welcome to ${APP}` : "Child profile", (isNew ? `<p class="small" style="margin-top:0">A private notebook for your child's behavior, sleep, therapy, school goals and wins. Everything stays on this device unless you export it.</p>` : "") + setupForm(isNew ? {} : S.kid, isNew), sh => {
+    wireSetup(sh, data => {
+      closeSheet();
+      updateKid(data);
+      if (isNew) toast(data.name ? `${data.name}'s notebook is ready` : "Ready. Tap a button to log.");
+      else toast("Saved");
+    });
+  });
+}
+function openKids(){
+  openSheet("Children", `<div class="kidlist">${S.kids.map(k => `<button type="button" class="kid" data-pick="${k.id}" aria-current="${k.id===curChild}"><span><b>${esc(k.name || "Unnamed child")}</b><br><span class="small muted">${esc((k.needs||[]).map(n => (NEEDS.find(x=>x[0]===n)||[])[1]).filter(Boolean).join(", ") || "No needs picked")}</span></span><span class="small muted">${k.id===curChild?"Viewing":"Switch"}</span></button>`).join("")}</div>
+    <div class="row between" style="margin-top:16px">${sample ? `<button type="button" class="btn" data-startown>Start my own notebook</button>` : `<button type="button" class="btn ghost sm" data-editkid>Edit ${esc(kidName() || "this child")}</button><button type="button" class="btn sm" data-addkid>+ Add another child</button>`}</div>
+    ${!sample && S.kids.length > 1 ? `<button type="button" class="btn danger sm" data-delkid style="margin-top:16px">Remove ${esc(kidName() || "this child")} and their entries</button>` : ""}`, sh => {
+    sh.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { curChild = b.dataset.pick; lsSet(LS_CHILD, curChild); closeSheet(); derive(); render(); toast(`Now viewing ${kidName() || "child"}`); });
+    const st = sh.querySelector("[data-startown]"); if (st) st.onclick = () => openSetup(true);
+    const ed = sh.querySelector("[data-editkid]"); if (ed) ed.onclick = () => openSetup(false);
+    const add = sh.querySelector("[data-addkid]");
+    if (add) add.onclick = () => openSheet("Add a child", setupForm({}, true), s2 => wireSetup(s2, data => {
+      const nk = {id: uid("c"), ...data}; curChild = nk.id; lsSet(LS_CHILD, curChild); closeSheet(); saveKids([...S.kids, nk]); toast(`Added ${nk.name || "child"}`);
+    }));
+    const delk = sh.querySelector("[data-delkid]");
+    if (delk) delk.onclick = () => askConfirm(`Remove ${kidName() || "this child"} and all of their entries, goals, contacts and medications?`, "Remove", () => {
+      const gone = curChild, first = S.kids[0].id;
+      Object.values(items).filter(o => o.kind !== "settings" && (o.childId || first) === gone).forEach(o => { delete items[o.id]; if (mode === "cloud" && col) queueWrite(o.id, () => col.doc(o.id).delete()); });
+      const kids = S.kids.filter(k => k.id !== gone);
+      curChild = kids[0].id; lsSet(LS_CHILD, curChild);
+      saveKids(kids); toast("Removed");
+    });
+  });
+}
+
+/* ---------- daily caregiver note ---------- */
+function dailyNote(dk, inc){
+  const E = S.entries.filter(e => dayKey(e.ts) === dk).slice().sort((a,b)=>a.ts.localeCompare(b.ts));
+  const name = kidName() || "Today";
+  const L = [`${kidName() ? name + " – " : ""}${fmtFull(dk)}`];
+  const day = E.find(e => e.type === "day");
+  if (inc.sleep && day) L.push(`Sleep & mood: ${[day.sleepHours!=null?`slept ${day.sleepHours} h`:"", day.wakings!=null?`${day.wakings} night waking${day.wakings===1?"":"s"}`:"", `${OPT.mood[(day.mood||3)-1].toLowerCase()} day`, day.appetite?`appetite ${day.appetite.toLowerCase()}`:""].filter(Boolean).join(", ")}.${day.notes?` ${day.notes}`:""}`);
+  if (inc.sleep && day && (day.screenMin != null || (day.routines||[]).length)) L.push(`Routines: ${[day.screenMin!=null?`${day.screenMin} min screen time`:"", day.activeMin!=null?`${day.activeMin} min active play`:"", (day.routines||[]).length?`done: ${day.routines.join(", ").toLowerCase()}`:""].filter(Boolean).join("; ")}.`);
+  const hl = E.filter(e => e.type === "health");
+  if (inc.health && hl.length) L.push(`Health: ${hl.map(e => [e.event, (e.symptoms||[]).join(", ").toLowerCase(), e.temp!=null?`temp ${e.temp}${e.tempUnit||""} at ${fmtTime(e.ts)}`:"", e.medGiven?`gave ${e.medGiven} at ${fmtTime(e.ts)}`:"", e.missed?"stayed home":""].filter(Boolean).join(", ")).join(". ")}.`);
+  const sc = E.filter(e => e.type === "school");
+  if (inc.school && sc.length) L.push(`School: ${sc.map(e => `${e.skind}${e.title?` – ${e.title}`:""}${e.detail?`: ${e.detail}`:""}`).join(". ")}.`);
+  const md = E.filter(e => e.type === "med");
+  if (inc.meds && md.length) L.push(`Medication: ${md.map(e => `${e.medName}${e.dose?` ${e.dose}`:""} at ${fmtTime(e.ts)}`).join("; ")}.`);
+  const abc = E.filter(e => e.type === "abc");
+  if (inc.behavior) L.push(abc.length ? `Behavior: ${abc.length} hard moment${abc.length>1?"s":""}. ${abc.map(e => `${fmtTime(e.ts)}: ${[...(e.beh||[]), e.behText].filter(Boolean).join(", ").toLowerCase() || "upset"} after ${[...(e.ante||[]), e.anteText].filter(Boolean).join(", ").toLowerCase() || "unclear trigger"}${(e.cons||[]).length?`; ${e.cons.join(", ").toLowerCase()} helped`:""}`).join(". ")}.` : "Behavior: no hard moments logged.");
+  const sp = E.filter(e => e.type === "speech" && e.said);
+  if (inc.speech && sp.length) L.push(`Words & communication: ${sp.map(e => `“${e.said}”${e.prompt && e.prompt !== "Independent" ? ` (${e.prompt.toLowerCase()})` : ""}`).join(", ")}.`);
+  const th = E.filter(e => e.type === "therapy");
+  if (inc.therapy && th.length) L.push(`Therapy: ${th.map(e => `${e.therapy}${e.minutes?` ${e.minutes} min`:""}${e.worked?`, worked on ${e.worked}`:""}${e.practice?`. Home practice: ${e.practice}`:""}`).join(". ")}.`);
+  const wn = E.filter(e => e.type === "win");
+  if (inc.wins && wn.length) L.push(`Wins: ${wn.map(e => e.title + (e.first ? " (a first!)" : "")).join("; ")} 🎉`);
+  const nx = S.appts.find(a => a.ts > nowLocal());
+  if (inc.next && nx) L.push(`Coming up: ${[nx.purpose, nx.with].filter(Boolean).join(" with ")} on ${fmtDay(dayKey(nx.ts))} at ${fmtTime(nx.ts)}.`);
+  return L;
+}
+function openDailyNote(){
+  let dk = todayKey();
+  const inc = {sleep:true, health:true, school:true, meds:true, behavior:true, speech:true, therapy:true, wins:true, next:false};
+  const lbl = {sleep:"Sleep & routines", health:"Health", school:"School", meds:"Medication", behavior:"Behavior", speech:"Words", therapy:"Therapy", wins:"Wins", next:"Next appointment"};
+  openSheet("Daily note for caregivers", `<div class="stack">
+    <p class="small muted" style="margin:0">A quick summary to send to school, a babysitter, grandparents or your partner. Edit anything before sending.</p>
+    <div class="filters" role="group" aria-label="Day"><button type="button" class="fchip" data-nd="0" aria-pressed="true">Today</button><button type="button" class="fchip" data-nd="-1" aria-pressed="false">Yesterday</button></div>
+    <div class="chips">${Object.keys(inc).map(k => { const id = `c${fid++}`; return `<label for="${id}"><input type="checkbox" id="${id}" data-inc="${k}" ${inc[k]?"checked":""}><span>${lbl[k]}</span></label>`; }).join("")}</div>
+    <textarea id="noteText" style="min-height:220px" aria-label="Daily note"></textarea>
+    <div class="row"><button type="button" class="btn" data-copynote>Copy</button>${navigator.share && canAnchor() ? `<button type="button" class="btn ghost" data-sharenote>Share…</button>` : ""}</div>
+  </div>`, sh => {
+    const ta = sh.querySelector("#noteText");
+    const draw = () => { ta.value = dailyNote(dk, inc).join("\n\n"); };
+    draw();
+    sh.querySelectorAll("[data-nd]").forEach(b => b.onclick = () => { dk = addDays(todayKey(), Number(b.dataset.nd)); sh.querySelectorAll("[data-nd]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+    sh.querySelectorAll("[data-inc]").forEach(cb => cb.onchange = () => { inc[cb.dataset.inc] = cb.checked; draw(); });
+    sh.querySelector("[data-copynote]").onclick = () => copyText(ta.value, "Note copied. Paste it into a text or email.", ta);
+    const shb = sh.querySelector("[data-sharenote]");
+    if (shb) shb.onclick = () => navigator.share({title:`${APP} – ${fmtShort(dk)}`, text: ta.value}).catch(()=>{});
+  });
+}
+
+/* ---------- shared view helpers ---------- */
+const goalById = id => S.goals.find(g => g.id === id) || items[id];
+function fmtVal(g, v){ if (v == null || v === "") return "–"; const m = g && g.measure; return m === "percent" ? `${v}%` : m === "minutes" ? `${v} min` : m === "rating" ? `${v}/5` : `${v}`; }
+function countBy(arr){ const m = {}; arr.forEach(v => { if (v) m[v] = (m[v]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function lastNDays(n){ const t = todayKey(); return Array.from({length:n}, (_,i) => addDays(t, i-(n-1))); }
+function hbars(pairs, c, max=5){ if (!pairs.length) return `<p class="muted small">None logged.</p>`; const top = pairs[0][1]; return pairs.slice(0,max).map(([k,v]) => `<div class="hbar" style="--c:${c}"><span>${esc(k)}</span><span class="track"><span class="fill" style="width:${Math.max(6,v/top*100)}%"></span></span><span class="n">${v}</span></div>`).join(""); }
+const tag = x => `<span class="tag">${esc(x)}</span>`;
+
+function entryText(e){
+  const g = e.type === "iep" ? goalById(e.goalId) : null;
+  return [e.medName, e.dose, (e.effects||[]).join(" "), e.said, (e.cats||[]).join(" "), e.prompt, e.setting, (e.ante||[]).join(" "), e.anteText, (e.beh||[]).join(" "), e.behText, (e.cons||[]).join(" "), e.consText, e.func, g && g.text, g && g.area, e.appetite, (e.routines||[]).join(" "), e.therapy, e.provider, e.worked, e.practice, e.title, e.cat, e.event, (e.symptoms||[]).join(" "), e.medGiven, e.skind, e.detail, e.grade, e.notes, TYPES[e.type].short].filter(Boolean).join(" ").toLowerCase();
+}
+
+function entryCard(e){
+  let main = "", meta = "";
+  const note = e.notes ? `<div>${esc(e.notes)}</div>` : "";
+  if (e.type === "med"){
+    main = `${esc(e.medName)}${e.dose?` · ${esc(e.dose)}`:""} <span class="resp ${respClass(e.response)}">${respLabel(e.response)}</span>`;
+    meta = (e.effects||[]).map(tag).join("") + note;
+  } else if (e.type === "speech"){
+    main = e.said ? `“${esc(e.said)}”` : esc((e.cats||[]).join(", "));
+    meta = [...(e.cats||[]), e.prompt, e.setting].filter(Boolean).map(tag).join("") + note;
+  } else if (e.type === "abc"){
+    const j = (a,t) => esc([...(a||[]), t].filter(Boolean).join(", ") || "–");
+    main = `<div class="abcline"><b>A</b><span>${j(e.ante,e.anteText)}</span><b>B</b><span>${j(e.beh,e.behText)}</span><b>C</b><span>${j(e.cons,e.consText)}</span></div>`;
+    meta = `${tag(`Intensity ${e.intensity}/5`)}${e.duration!=null?tag(`${e.duration} min`):""}${e.func && e.func!=="Unsure"?tag(e.func):""}${e.setting?tag(e.setting):""}` + note;
+  } else if (e.type === "iep"){
+    const g = goalById(e.goalId);
+    main = `${esc(g ? g.text : "Goal removed")} · ${fmtVal(g, e.value)}${e.trials?` <span class="muted small">(${e.correct}/${e.trials})</span>`:""}`;
+    meta = [g && g.area, e.prompt].filter(Boolean).map(tag).join("") + note;
+  } else if (e.type === "day"){
+    main = [e.sleepHours!=null?`Slept ${e.sleepHours} h`:"", e.wakings!=null?`${e.wakings} waking${e.wakings===1?"":"s"}`:"", `${OPT.mood[(e.mood||3)-1]} day`].filter(Boolean).join(" · ");
+    meta = (e.appetite?tag(`Appetite ${e.appetite.toLowerCase()}`):"") + (e.screenMin!=null?tag(`${e.screenMin} min screens`):"") + (e.activeMin!=null?tag(`${e.activeMin} min active`):"") + ((e.routines||[]).length?tag(`${e.routines.length} routines done`):"") + note;
+  } else if (e.type === "health"){
+    main = `${esc(e.event)}${e.temp!=null?` · ${e.temp}${esc(e.tempUnit||"")}`:""}${e.missed?` <span class="resp neg">Stayed home</span>`:""}`;
+    meta = (e.symptoms||[]).map(tag).join("") + (e.medGiven?`<div><b>Medicine:</b> ${esc(e.medGiven)}</div>`:"") + ((e.height||e.weight)?`<div>${esc([e.height, e.weight].filter(Boolean).join(" · "))}</div>`:"") + note;
+  } else if (e.type === "school"){
+    main = `${esc(e.skind)}${e.title?`: ${esc(e.title)}`:""}${e.grade?` · ${esc(e.grade)}`:""}`;
+    meta = (e.detail?`<div>${esc(e.detail)}</div>`:"") + (e.minutes?tag(`${e.minutes} min`):"") + tag(["Rough","Hard","OK","Good","Great"][(e.rating||4)-1]) + note;
+  } else if (e.type === "therapy"){
+    main = `${esc(e.therapy)}${e.provider?` with ${esc(e.provider)}`:""}${e.minutes?` · ${e.minutes} min`:""}`;
+    meta = (e.worked?`<div>${esc(e.worked)}</div>`:"") + (e.practice?`<div><b>Home practice:</b> ${esc(e.practice)}</div>`:"") + tag(["Rough","Hard","OK","Good","Great"][(e.rating||4)-1] + " session") + note;
+  } else if (e.type === "win"){
+    main = `${e.first?"🌟 ":""}${esc(e.title)}`;
+    meta = (e.cat?tag(e.cat):"") + (e.first?tag("A first!"):"") + note + (e.photo?`<img class="photo" src="${e.photo}" alt="Photo: ${esc(e.title)}" loading="lazy">`:"");
+  }
+  const time = e.type === "day" ? "Day" : fmtTime(e.ts);
+  return `<button class="entry t-${e.type}" data-edit="${e.id}"><span class="time">${time}</span><span class="body"><span class="kind">${TYPES[e.type].short}</span><span class="main">${main}</span>${meta?`<span class="meta">${meta}</span>`:""}</span></button>`;
+}
+
+function backupDue(){
+  if (sample || mode === "cloud" || S.entries.length < 5) return false;
+  const last = lsGet(LS_BACKUP);
+  return !last || (Date.now() - new Date(last).getTime()) > 7*864e5;
+}
+function apptBar(a){
+  return `<button class="apptbar" data-appt="${a.id}"><span style="flex:1;min-width:0"><span class="when">${fmtDay(dayKey(a.ts))} · ${fmtTime(a.ts)}</span><br><b>${esc([a.purpose, a.with].filter(Boolean).join(" with ") || "Appointment")}</b>${a.location?`<br><span class="small muted">${esc(a.location)}</span>`:""}</span>${a.questions?`<span class="tag">${a.questions.split("\n").filter(Boolean).length} questions</span>`:""}</button>`;
+}
+
+/* ---------- Log ---------- */
+function viewLog(){
+  let banner = "";
+  if (sample) banner = `<div class="banner"><p><b>You're looking at an example notebook</b> so you can see how it works. Nothing here is saved.</p><button class="btn sm" data-start>Start my own notebook</button></div>`;
+  else if (backupDue()){ const last = lsGet(LS_BACKUP); banner = `<div class="banner warn"><p><b>Back up your notebook.</b> ${last?`Last backup ${fmtShort(dayKey(toLocal(new Date(last))))}.`:"You haven't saved a backup yet."} Entries live only on this device.</p><button class="btn sm" data-openexport>Save a backup</button></div>`; }
+  const soon = S.appts.filter(a => a.ts >= nowLocal() && dayKey(a.ts) <= addDays(todayKey(), 7));
+  const appts = soon.length ? soon.slice(0,2).map(apptBar).join("") : "";
+  const types = Object.entries(TYPES).filter(([k]) => trackerOn(k));
+  const quick = `<div class="quick">${types.map(([k,t]) => `<button class="qbtn t-${k}" data-new="${k}"><span class="dot">${t.letter.length>2?`<small>${t.letter}</small>`:t.letter}</span><span><b>${t.short}</b><span class="sub">${t.sub}</span></span></button>`).join("")}</div>`;
+  const note = `<button class="btn ghost" data-note style="align-self:flex-start">✉ Today's note for caregivers</button>`;
+  const search = `<label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="q" value="${esc(query)}" placeholder="Search notes, words, triggers…" autocomplete="off" aria-label="Search entries"></label>`;
+  const fl = [["all","All"], ...types.map(([k,t]) => [k, t.short])];
+  if (!fl.some(f => f[0] === filter)) filter = "all";
+  const filt = `<div class="filters" role="group" aria-label="Filter entries">${fl.map(([k,l])=>`<button class="fchip" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join("")}</div>`;
+  return banner + appts + quick + note + search + filt + `<div id="list" class="stack">${listHTML()}</div>`;
+}
+function listHTML(){
+  const q = query.trim().toLowerCase();
+  const list = S.entries.filter(e => (filter === "all" || e.type === filter) && (!q || entryText(e).includes(q)));
+  if (!list.length) return `<div class="empty">${q ? `No entries match “${esc(query)}”.` : "Nothing logged yet. Tap a button above to add your first entry."}</div>`;
+  const shown = list.slice(0, showCount); const groups = {};
+  shown.forEach(e => { (groups[dayKey(e.ts)] = groups[dayKey(e.ts)] || []).push(e); });
+  let h = Object.keys(groups).sort().reverse().map(k => `<section class="day"><h3>${fmtDay(k)}</h3><div class="entries">${groups[k].map(entryCard).join("")}</div></section>`).join("");
+  if (list.length > showCount) h += `<button class="btn ghost" data-more>Show more (${list.length - showCount} older)</button>`;
+  return h;
+}
+
+/* ---------- charts ---------- */
+function barChart(days, counts, color){
+  const W = 340, H = 130, L = 22, B = 20, T = 10, R = 6;
+  const max = Math.max(2, ...counts); const bw = (W-L-R)/days.length;
+  const y = v => T + (H-T-B) * (1 - v/max);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Behavior incidents per day">`;
+  [0, max/2, max].forEach(v => { s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(v*10)/10}</text>`; });
+  days.forEach((d,i) => {
+    const h = (H-T-B) * counts[i]/max, x = L + i*bw + bw*0.18;
+    if (counts[i]) s += `<rect x="${x}" y="${y(counts[i])}" width="${bw*0.64}" height="${h}" rx="3" fill="${color}"><title>${fmtShort(d)}: ${counts[i]}</title></rect>`;
+    if (i % 2 === (days.length-1) % 2) s += `<text x="${x+bw*0.32}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${Number(d.slice(8))}</text>`;
+  });
+  return s + `</svg>`;
+}
+function sparkline(vals, opts={}){
+  const W = 300, H = 70, P = 8;
+  if (!vals.length) return `<p class="muted small">No data yet.</p>`;
+  const lo = opts.min ?? Math.min(...vals, opts.target ?? Infinity), hi = opts.max ?? Math.max(...vals, opts.target ?? -Infinity);
+  const span = (hi - lo) || 1;
+  const x = i => vals.length === 1 ? W/2 : P + i*(W-2*P)/(vals.length-1);
+  const y = v => P + (H-2*P) * (1 - (v-lo)/span);
+  const pts = vals.map((v,i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const c = opts.color || "var(--accent)";
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label||"Trend")}">`;
+  if (opts.zero != null) s += `<line x1="${P}" x2="${W-P}" y1="${y(opts.zero)}" y2="${y(opts.zero)}" stroke="var(--line)"/>`;
+  if (opts.target != null) s += `<line x1="${P}" x2="${W-P}" y1="${y(opts.target)}" y2="${y(opts.target)}" stroke="var(--good)" stroke-dasharray="4 4"/><text x="${W-P}" y="${y(opts.target)-4}" text-anchor="end" font-size="10" fill="var(--good)">target</text>`;
+  if (vals.length > 1) s += `<polygon points="${x(0)},${H-P} ${pts} ${x(vals.length-1)},${H-P}" fill="${c}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="4.5" fill="${c}"/>`;
+  return s + `</svg>`;
+}
+function sleepInsight(entries){
+  const days = entries.filter(e => e.type === "day" && e.sleepHours != null);
+  if (days.length < 5) return "";
+  const hrs = days.map(d => d.sleepHours).sort((a,b)=>a-b), med = hrs[Math.floor(hrs.length/2)];
+  const inc = d => entries.filter(e => e.type === "abc" && dayKey(e.ts) === dayKey(d.ts)).length;
+  const lo = days.filter(d => d.sleepHours < med), hi = days.filter(d => d.sleepHours >= med);
+  if (!lo.length || !hi.length) return "";
+  const a = lo.reduce((s,d)=>s+inc(d),0)/lo.length, b = hi.reduce((s,d)=>s+inc(d),0)/hi.length;
+  return `After nights under ${med} h of sleep: ${a.toFixed(1)} behavior incidents a day, compared with ${b.toFixed(1)} after ${med} h or more.`;
+}
+
+function screenInsight(entries){
+  const days = entries.filter(e => e.type === "day" && e.screenMin != null);
+  if (days.length < 6 || !entries.some(e => e.type === "abc")) return "";
+  const s = days.map(d => d.screenMin).sort((a,b)=>a-b), med = s[Math.floor(s.length/2)];
+  const inc = d => entries.filter(e => e.type === "abc" && dayKey(e.ts) === dayKey(d.ts)).length;
+  const hi = days.filter(d => d.screenMin > med), lo = days.filter(d => d.screenMin <= med);
+  if (!hi.length || !lo.length) return "";
+  const a = hi.reduce((x,d)=>x+inc(d),0)/hi.length, b = lo.reduce((x,d)=>x+inc(d),0)/lo.length;
+  return `On days with more than ${med} min of screens: ${a.toFixed(1)} behavior incidents, compared with ${b.toFixed(1)} on other days.`;
+}
+
+/* ---------- Insights: patterns (last 14 days) ---------- */
+function viewPatterns(){
+  const days = lastNDays(14), from = days[0];
+  const inRange = S.entries.filter(e => dayKey(e.ts) >= from);
+  let out = "";
+  if (trackerOn("abc")){
+    const abc = inRange.filter(e => e.type === "abc");
+    const counts = days.map(d => abc.filter(e => dayKey(e.ts) === d).length);
+    const avgI = abc.length ? (abc.reduce((s,e)=>s+(e.intensity||0),0)/abc.length).toFixed(1) : "–";
+    const durs = abc.filter(e => e.duration != null);
+    const avgD = durs.length ? Math.round(durs.reduce((s,e)=>s+e.duration,0)/durs.length) : "–";
+    const fh = counts.slice(0,7).reduce((a,b)=>a+b,0), sh = counts.slice(7).reduce((a,b)=>a+b,0);
+    const trend = abc.length ? (sh < fh ? `Fewer incidents this week (${sh}) than last week (${fh}).` : sh > fh ? `More incidents this week (${sh}) than last week (${fh}).` : `Same number of incidents as last week (${sh}).`) : "";
+    const tod = countBy(abc.map(e => { const h = new Date(e.ts).getHours(); return h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening"; }));
+    out += `<section class="card t-abc stack"><div class="sec-title"><span class="sw"></span><h2>Behavior · last 14 days</h2></div>
+      <div class="kpis"><div class="kpi"><b>${abc.length}</b><span>incidents</span></div><div class="kpi"><b>${avgI}</b><span>avg intensity /5</span></div><div class="kpi"><b>${avgD}</b><span>avg minutes</span></div></div>
+      ${barChart(days, counts, "var(--c-abc)")}${trend?`<p class="small" style="margin:0">${trend}</p>`:""}
+      <div><span class="l">Common triggers (A)</span>${hbars(countBy(abc.flatMap(e=>e.ante||[])), "var(--c-abc)")}</div>
+      <div><span class="l">Likely reasons</span>${hbars(countBy(abc.map(e=>e.func)).filter(p=>p[0]!=="Unsure"), "var(--c-abc)", 4)}</div>
+      <div><span class="l">What helped or followed (C)</span>${hbars(countBy(abc.flatMap(e=>e.cons||[])), "var(--c-abc)", 4)}</div>
+      <div><span class="l">Time of day</span>${hbars(tod, "var(--c-abc)", 3)}</div></section>`;
+  }
+  if (trackerOn("day")){
+    const dd = inRange.filter(e => e.type === "day").slice().reverse(), sl = dd.filter(e => e.sleepHours != null), wk = dd.filter(e => e.wakings != null);
+    const ins = sleepInsight(inRange);
+    out += `<section class="card t-day stack"><div class="sec-title"><span class="sw"></span><h2>Sleep &amp; mood · last 14 days</h2></div>
+      ${dd.length ? `<div class="kpis"><div class="kpi"><b>${sl.length?(sl.reduce((s,e)=>s+e.sleepHours,0)/sl.length).toFixed(1):"–"}</b><span>avg hours sleep</span></div><div class="kpi"><b>${wk.length?(wk.reduce((s,e)=>s+e.wakings,0)/wk.length).toFixed(1):"–"}</b><span>avg night wakings</span></div><div class="kpi"><b>${(dd.reduce((s,e)=>s+(e.mood||3),0)/dd.length).toFixed(1)}</b><span>avg day /5</span></div></div>
+      ${sparkline(sl.map(e=>e.sleepHours), {color:"var(--c-day)", label:"Hours of sleep"})}${ins?`<p class="small" style="margin:0">${ins}</p>`:""}` : `<p class="muted small" style="margin:0">Log a quick daily check-in to see how sleep lines up with behavior.</p>`}</section>`;
+  }
+  if (trackerOn("day")){
+    const dd = inRange.filter(e => e.type === "day" && e.screenMin != null);
+    if (dd.length >= 3){
+      const avg = dd.reduce((s,e)=>s+e.screenMin,0)/dd.length;
+      const ins = screenInsight(inRange);
+      out += `<section class="card t-day stack"><div class="sec-title"><span class="sw"></span><h2>Screen time &amp; routines · last 14 days</h2></div>
+        <div class="kpis"><div class="kpi"><b>${Math.round(avg)}</b><span>avg screen minutes</span></div><div class="kpi"><b>${(()=>{const a=inRange.filter(e=>e.type==="day"&&e.activeMin!=null);return a.length?Math.round(a.reduce((s,e)=>s+e.activeMin,0)/a.length):"–";})()}</b><span>avg active minutes</span></div><div class="kpi"><b>${inRange.filter(e=>e.type==="day").reduce((s,e)=>s+(e.routines||[]).length,0)}</b><span>routines done</span></div></div>
+        ${sparkline(dd.slice().reverse().map(e=>e.screenMin), {color:"var(--c-day)", label:"Screen minutes per day"})}${ins?`<p class="small" style="margin:0">${ins}</p>`:""}
+        ${hbars(countBy(inRange.filter(e=>e.type==="day").flatMap(e=>e.routines||[])), "var(--c-day)", 5)}</section>`;
+    }
+  }
+  if (trackerOn("health")){
+    const h30 = S.entries.filter(e => e.type === "health" && dayKey(e.ts) >= addDays(todayKey(), -29));
+    const sickDays = new Set(h30.filter(e => ["Feeling unwell","Fever"].includes(e.event) || (e.symptoms||[]).length).map(e => dayKey(e.ts))).size;
+    const growth = S.entries.filter(e => e.type === "health" && (e.height || e.weight));
+    out += `<section class="card t-health stack"><div class="sec-title"><span class="sw"></span><h2>Health · last 30 days</h2></div>
+      ${h30.length ? `<div class="kpis"><div class="kpi"><b>${sickDays}</b><span>days unwell</span></div><div class="kpi"><b>${h30.filter(e=>e.missed).length}</b><span>days home from school</span></div><div class="kpi"><b>${h30.filter(e=>["Doctor visit","Dentist"].includes(e.event)).length}</b><span>visits</span></div></div>${hbars(countBy(h30.flatMap(e=>e.symptoms||[])), "var(--c-health)", 5)}` : `<p class="muted small" style="margin:0">Nothing logged. Use Health for illness, fevers, visits and growth checks.</p>`}
+      ${growth.length ? `<p class="small" style="margin:0">Last growth check (${fmtShort(dayKey(growth[0].ts))}): ${esc([growth[0].height, growth[0].weight].filter(Boolean).join(", "))}</p>` : ""}</section>`;
+  }
+  if (trackerOn("school")){
+    const sc = inRange.filter(e => e.type === "school");
+    const read = sc.filter(e => e.skind === "Reading"), hw = sc.filter(e => e.skind === "Homework");
+    out += `<section class="card t-school stack"><div class="sec-title"><span class="sw"></span><h2>School · last 14 days</h2></div>
+      ${sc.length ? `<div class="kpis"><div class="kpi"><b>${read.reduce((s,e)=>s+(e.minutes||0),0)}</b><span>reading minutes</span></div><div class="kpi"><b>${hw.length}</b><span>homework logs</span></div><div class="kpi"><b>${hw.length?(hw.reduce((s,e)=>s+(e.rating||4),0)/hw.length).toFixed(1):"–"}</b><span>homework went /5</span></div></div>
+      ${sc.filter(e=>e.skind==="Teacher note").slice(0,3).map(e=>`<div class="small"><b>${fmtShort(dayKey(e.ts))}:</b> ${esc(e.title||"")}${e.detail?` – ${esc(e.detail)}`:""}</div>`).join("")}` : `<p class="muted small" style="margin:0">Log teacher notes, homework and reading to keep school in one place.</p>`}</section>`;
+  }
+  if (trackerOn("med")){
+    const meds = {};
+    S.entries.filter(e => e.type === "med" && dayKey(e.ts) >= addDays(todayKey(), -29)).slice().reverse().forEach(e => { (meds[e.medName] = meds[e.medName] || []).push(e); });
+    out += `<section class="card t-med stack"><div class="sec-title"><span class="sw"></span><h2>Medication response · last 30 days</h2></div>
+      ${Object.keys(meds).length ? Object.entries(meds).map(([name, list]) => {
+        const avg = list.reduce((s,e)=>s+e.response,0)/list.length;
+        const fx = countBy(list.flatMap(e=>e.effects||[]));
+        return `<div><div class="row between"><b>${esc(name)}</b><span class="resp ${respClass(avg)}">avg ${signed(avg)||"0"} · ${list.length} logs</span></div>${sparkline(list.map(e=>e.response), {min:-2,max:2,zero:0,color:"var(--c-med)",label:name+" response trend"})}${fx.length?`<p class="small muted" style="margin:0">Noticed: ${fx.map(([k,v])=>`${esc(k)} (${v})`).join(", ")}</p>`:""}</div>`;
+      }).join("") : `<p class="muted small">No medication logs yet.</p>`}
+      <p class="small muted" style="margin:0">Scale: −2 much worse to +2 much better. Share these trends with your child's doctor; don't change doses without them.</p></section>`;
+  }
+  if (trackerOn("speech")){
+    const sp = inRange.filter(e => e.type === "speech"), indep = sp.filter(e => e.prompt === "Independent").length, newOnes = sp.filter(e => e.said).slice(0,8);
+    out += `<section class="card t-speech stack"><div class="sec-title"><span class="sw"></span><h2>Speech · last 14 days</h2></div>
+      <div class="kpis"><div class="kpi"><b>${sp.length}</b><span>observations</span></div><div class="kpi"><b>${sp.length?Math.round(indep/sp.length*100)+"%":"–"}</b><span>independent</span></div><div class="kpi"><b>${sp.filter(e=>(e.cats||[]).some(c=>c.startsWith("New"))).length}</b><span>new words / phrases</span></div></div>
+      ${newOnes.length?`<div><span class="l">Recent words and phrases</span><div>${newOnes.map(e=>`<span class="tag">“${esc(e.said)}”</span>`).join("")}</div></div>`:""}
+      ${hbars(countBy(sp.flatMap(e=>e.cats||[])), "var(--c-speech)", 4)}</section>`;
+  }
+  if (trackerOn("therapy")){
+    const th = inRange.filter(e => e.type === "therapy");
+    out += `<section class="card t-therapy stack"><div class="sec-title"><span class="sw"></span><h2>Therapy · last 14 days</h2></div>
+      ${th.length ? `<div class="kpis"><div class="kpi"><b>${th.length}</b><span>sessions</span></div><div class="kpi"><b>${th.reduce((s,e)=>s+(e.minutes||0),0)}</b><span>minutes</span></div><div class="kpi"><b>${(th.reduce((s,e)=>s+(e.rating||4),0)/th.length).toFixed(1)}</b><span>avg session /5</span></div></div>${hbars(countBy(th.map(e=>e.therapy)), "var(--c-therapy)", 5)}` : `<p class="muted small" style="margin:0">No sessions logged.</p>`}</section>`;
+  }
+  return out;
+}
+
+/* ---------- IEP ---------- */
+function goalPoints(g){ return S.entries.filter(e => e.type === "iep" && e.goalId === g.id).slice().sort((a,b)=>a.ts.localeCompare(b.ts)); }
+function goalStats(g, pts){
+  const last = pts[pts.length-1], recent = pts.slice(-5);
+  const avg = recent.length ? Math.round(recent.reduce((s,e)=>s+e.value,0)/recent.length*10)/10 : null;
+  return {last, avg, met: g.target != null && avg != null && avg >= g.target};
+}
+function viewIEP(){
+  const active = S.goals.filter(g => g.active !== false), done = S.goals.filter(g => g.active === false);
+  const card = g => {
+    const pts = goalPoints(g), {last, avg, met} = goalStats(g, pts);
+    return `<article class="card goal stack" style="gap:8px">
+      <div class="row between"><span class="tag">${esc(g.area)}</span>${met?`<span class="resp pos">At target</span>`:""}</div>
+      <div class="gtext">${esc(g.text)}</div>
+      <div class="nums"><span>Baseline <b>${fmtVal(g,g.baseline)}</b></span><span>Target <b>${fmtVal(g,g.target)}</b></span><span>Latest <b>${last?fmtVal(g,last.value):"–"}</b>${last?` (${fmtShort(dayKey(last.ts))})`:""}</span><span>Last 5 avg <b>${avg!=null?fmtVal(g,avg):"–"}</b></span><span><b>${pts.length}</b> data points</span></div>
+      ${sparkline(pts.map(p=>p.value), {target:g.target ?? undefined, min: g.measure==="percent"?0:undefined, max: g.measure==="percent"?100:undefined, color:"var(--c-iep)", label:"Progress for "+g.text})}
+      <div class="row"><button class="btn sm" data-iepadd="${g.id}">+ Add data</button><button class="btn ghost sm" data-goaledit="${g.id}">Edit goal</button>${g.due?`<span class="small muted">Due ${fmtShort(g.due)}</span>`:""}</div></article>`;
+  };
+  return `<div class="row between"><h2>IEP goals</h2><button class="btn sm" data-goalnew>+ Add goal</button></div>
+    ${active.length ? active.map(card).join("") : `<div class="card empty">Add the goals from your child's IEP (or IFSP, 504 or therapy plan) to track progress for meetings.</div>`}
+    ${done.length ? `<h3 class="muted">Met / archived</h3>${done.map(card).join("")}` : ""}`;
+}
+
+/* ---------- Team ---------- */
+function viewTeam(){
+  const now = nowLocal();
+  const up = S.appts.filter(a => a.ts >= now), past = S.appts.filter(a => a.ts < now).reverse().slice(0,6);
+  const th = S.entries.filter(e => e.type === "therapy");
+  const practice = th.filter(e => e.practice).slice(0,4);
+  return `<section class="card stack"><div class="row between"><h2>Appointments</h2><button class="btn sm" data-apptnew>+ Add</button></div>
+      ${up.length ? `<div class="stack" style="gap:8px">${up.map(apptBar).join("")}</div>` : `<p class="muted small" style="margin:0">No upcoming appointments. Add doctor visits, therapy evaluations and school meetings, with questions to ask.</p>`}
+      ${past.length ? `<details><summary class="small" style="cursor:pointer;color:var(--accent)">Past appointments (${past.length})</summary><div>${past.map(a => `<button class="row-item" data-appt="${a.id}"><span><b>${esc([a.purpose, a.with].filter(Boolean).join(" with ") || "Appointment")}</b><br><span class="small muted">${fmtLong(dayKey(a.ts))}${a.after?` · ${esc(a.after.slice(0,80))}`:" · add visit notes"}</span></span></button>`).join("")}</div></details>` : ""}</section>
+    ${practice.length ? `<section class="card t-therapy stack"><div class="sec-title"><span class="sw"></span><h2>Home practice</h2></div><div>${practice.map(e => `<button class="row-item" data-edit="${e.id}"><span><b>${esc(e.practice)}</b><br><span class="small muted">${esc(e.therapy)} · ${fmtShort(dayKey(e.ts))}${e.provider?` · ${esc(e.provider)}`:""}</span></span></button>`).join("")}</div></section>` : ""}
+    <section class="card stack"><div class="row between"><h2>Care team</h2><button class="btn sm" data-provnew>+ Add</button></div>
+      ${S.providers.length ? `<div>${S.providers.map(p => `<button class="row-item" data-prov="${p.id}"><span><b>${esc(p.name)}</b><br><span class="small muted">${esc([p.role, p.phone, p.email].filter(Boolean).join(" · "))}</span>${p.notes?`<br><span class="small">${esc(p.notes)}</span>`:""}</span><span class="small muted">Edit</span></button>`).join("")}</div>` : `<p class="muted small" style="margin:0">Keep doctors, therapists, teachers and case managers in one place.</p>`}</section>
+    <section class="card stack"><div class="row between"><h2>Recent therapy sessions</h2><button class="btn sm" data-new="therapy">+ Log</button></div>
+      ${th.length ? `<div class="entries">${th.slice(0,5).map(entryCard).join("")}</div>` : `<p class="muted small" style="margin:0">Log sessions to keep track of what each therapist is working on.</p>`}</section>`;
+}
+
+/* ---------- Report & Settings ---------- */
+const PERIODS = [[14,"2 weeks"],[30,"30 days"],[60,"60 days"],[90,"90 days"],[0,"Everything"]];
+const periodChips = () => `<div class="filters" role="group" aria-label="Period">${PERIODS.map(([v,l])=>`<button type="button" class="fchip" data-rdays="${v}" aria-pressed="${reportDays===v}">${l}</button>`).join("")}</div>`;
+function viewReport(){
+  return `<section class="card stack"><h2>Meeting summary</h2>
+    <p class="small muted" style="margin:0">A summary for IEP meetings, therapists or doctor visits. Copy it, or use Save &amp; export for a PDF or Excel file.</p>
+    ${periodChips()}
+    <pre class="report" id="reportText">${esc(buildReport(reportDays))}</pre>
+    <div class="row"><button class="btn" data-copyreport>Copy summary</button><button class="btn ghost" data-openexport>PDF or Excel…</button></div></section>`;
+}
+function viewSettings(){
+  const where = mode === "cloud" ? "Your entries are saved privately to your Claude account and sync across your devices. Nobody else who opens this page, including whoever shared it, can see them."
+    : "Your entries are saved only on this device. Nothing is sent anywhere. If you clear your browser data, uninstall, or switch phones, they're gone, so save a backup regularly.";
+  const needs = kidNeeds().map(n => (NEEDS.find(x=>x[0]===n)||[])[1]).filter(Boolean);
+  const custom = (S.kid && S.kid.custom) || {};
+  const customN = Object.values(custom).reduce((s,a)=>s+a.length,0);
+  return `<section class="card stack"><div class="row between"><h2>${esc(kidName() || "Child")}</h2><button class="btn sm" data-kids>Children</button></div>
+      <p class="small" style="margin:0">${needs.length ? `Tracking for: ${esc(needs.join(", "))}.` : "No needs picked yet."} ${Object.keys(TYPES).filter(trackerOn).length} of ${Object.keys(TYPES).length} trackers shown.</p>
+      <div class="row"><button class="btn ghost sm" data-setup>Edit needs &amp; trackers</button>${customN?`<button class="btn ghost sm" data-customs>Your own options (${customN})</button>`:""}</div></section>
+    ${trackerOn("med") ? `<section class="card stack"><div class="row between"><h2>Medications</h2><button class="btn sm" data-mednew>+ Add</button></div>
+      ${S.meds.length ? `<div>${S.meds.map(m=>`<div class="medrow"><span><b>${esc(m.name)}</b> <span class="muted small">${esc([m.dose,m.schedule].filter(Boolean).join(" · "))}</span></span><button class="btn ghost sm" data-mededit="${m.id}">Edit</button></div>`).join("")}</div>` : `<p class="muted small" style="margin:0">Add medications so they're one tap away when logging.</p>`}</section>` : ""}
+    <section class="card stack"><h2>Your data</h2><p class="small" style="margin:0">${where}</p>
+      <div class="row"><button class="btn" data-openexport>Save &amp; export</button></div>
+      <button class="btn danger sm" data-wipe style="align-self:flex-start">Delete all my data</button></section>
+    <section class="card stack"><h2>About ${APP}</h2><p class="small muted" style="margin:0">A free, private notebook for parents of neurodivergent children: behavior (ABC), sleep, medication response, speech, therapy, school goals, appointments and wins, with summaries for meetings. It's an organizer, not medical advice, and doesn't diagnose. Talk to your child's care team before changing any treatment.</p>${canAnchor() ? `<a class="small" href="privacy.html">Privacy policy</a>` : ""}</section>`;
+}
+function openCustoms(){
+  const custom = (S.kid && S.kid.custom) || {};
+  const names = {ante:"Triggers (A)", beh:"Behaviors (B)", cons:"What happened after (C)", effects:"Side effects", speechCat:"Speech types"};
+  openSheet("Your own options", `<p class="small muted" style="margin-top:0">Tap × to remove an option you added. Past entries keep it.</p>${Object.entries(custom).filter(([,a])=>a.length).map(([k,a]) => `<div class="field"><span class="l">${esc(names[k]||k)}</span><div class="chips">${a.map(v => `<button type="button" class="fchip" data-rmopt="${esc(k)}" data-v="${esc(v)}">${esc(v)} ×</button>`).join("")}</div></div>`).join("")}`, sh => {
+    sh.querySelectorAll("[data-rmopt]").forEach(b => b.onclick = () => { const k = b.dataset.rmopt, v = b.dataset.v; const c = {...custom, [k]: (custom[k]||[]).filter(x => x !== v)}; closeSheet(); updateKid({custom:c}); toast("Removed"); });
+  });
+}
+
+/* ---------- monthly history & suggestions ---------- */
+const monthKey = ts => String(ts).slice(0,7);
+const monthName = mk => new Date(mk+"-15T12:00").toLocaleDateString(undefined,{month:"long",year:"numeric"});
+const monthShort = mk => new Date(mk+"-15T12:00").toLocaleDateString(undefined,{month:"short"});
+function prevMonth(mk){ const d = new Date(mk+"-15T12:00"); d.setMonth(d.getMonth()-1); return toLocal(d).slice(0,7); }
+function daysInRange(mk){
+  const [y,m] = mk.split("-").map(Number); const total = new Date(y, m, 0).getDate();
+  return mk === todayKey().slice(0,7) ? Number(todayKey().slice(8)) : total;
+}
+const avgOf = (a, f) => a.length ? a.reduce((s,x)=>s+f(x),0)/a.length : null;
+function monthStats(mk){
+  const E = S.entries.filter(e => monthKey(e.ts) === mk);
+  const nd = daysInRange(mk);
+  const abc = E.filter(e => e.type === "abc"), day = E.filter(e => e.type === "day"), sp = E.filter(e => e.type === "speech"), md = E.filter(e => e.type === "med"), iep = E.filter(e => e.type === "iep");
+  const sl = day.filter(e => e.sleepHours != null), du = abc.filter(e => e.duration != null);
+  const meds = {}; md.forEach(e => { (meds[e.medName] = meds[e.medName] || []).push(e); });
+  const goals = S.goals.map(g => { const p = iep.filter(e => e.goalId === g.id); return {g, n:p.length, avg: p.length ? Math.round(avgOf(p, e=>e.value)*10)/10 : null}; }).filter(x => x.n);
+  return {
+    mk, nd, total: E.length, daysLogged: new Set(E.map(e => dayKey(e.ts))).size,
+    abcN: abc.length, abcRate: abc.length / nd, intensity: avgOf(abc, e=>e.intensity||0), duration: avgOf(du, e=>e.duration),
+    topAnte: countBy(abc.flatMap(e=>e.ante||[]))[0], topFunc: countBy(abc.map(e=>e.func)).filter(p=>p[0]!=="Unsure")[0], topCons: countBy(abc.flatMap(e=>e.cons||[]))[0],
+    sleep: avgOf(sl, e=>e.sleepHours), wakings: avgOf(day.filter(e=>e.wakings!=null), e=>e.wakings), mood: avgOf(day, e=>e.mood||3),
+    spN: sp.length, indep: sp.length ? sp.filter(e=>e.prompt==="Independent").length/sp.length : null, newN: sp.filter(e=>(e.cats||[]).some(c=>c.startsWith("New"))).length,
+    words: sp.filter(e=>e.said).map(e=>e.said), regress: sp.filter(e=>(e.cats||[]).includes("Lost word / regression")).length,
+    meds: Object.entries(meds).map(([n,l]) => ({n, logs:l.length, avg:avgOf(l, e=>e.response), fx: countBy(l.flatMap(e=>e.effects||[]))})),
+    goals,
+    thN: E.filter(e => e.type === "therapy").length, thMin: E.filter(e => e.type === "therapy").reduce((s,e)=>s+(e.minutes||0),0), thTypes: countBy(E.filter(e => e.type === "therapy").map(e=>e.therapy)),
+    wins: E.filter(e => e.type === "win").slice().sort((a,b)=>a.ts.localeCompare(b.ts)),
+    sick: new Set(E.filter(e => e.type === "health" && (["Feeling unwell","Fever"].includes(e.event) || (e.symptoms||[]).length)).map(e => dayKey(e.ts))).size,
+    visits: E.filter(e => e.type === "health" && ["Doctor visit","Dentist"].includes(e.event)).length,
+    screen: avgOf(day.filter(e => e.screenMin != null), e => e.screenMin),
+    reading: E.filter(e => e.type === "school" && e.skind === "Reading").reduce((s,e)=>s+(e.minutes||0),0),
+    teacherNotes: E.filter(e => e.type === "school" && e.skind === "Teacher note").length
+  };
+}
+function monthsWithData(){ return [...new Set(S.entries.map(e => monthKey(e.ts)))].sort().reverse(); }
+
+function delta(cur, prev, {better="down", unit="", digits=1, pct=false} = {}){
+  if (cur == null || prev == null) return "";
+  const d = pct ? (prev === 0 ? null : (cur - prev) / prev * 100) : cur - prev;
+  if (d == null || Math.abs(d) < (pct ? 5 : Math.pow(10,-digits))) return `<span class="resp zero">same as ${"last month"}</span>`;
+  const up = d > 0, good = (better === "down") ? !up : up;
+  const txt = pct ? `${Math.abs(Math.round(d))}%` : `${Math.abs(d).toFixed(digits)}${unit}`;
+  return `<span class="resp ${good?"pos":"neg"}">${up?"▲":"▼"} ${txt}</span>`;
+}
+
+function monthCard(st, pv){
+  const f1 = v => v == null ? "–" : v.toFixed(1);
+  const cur = st.mk === todayKey().slice(0,7);
+  const kpi = (val, label, dl) => `<div class="kpi"><b>${val}</b><span>${label}</span>${dl?`<div style="margin-top:4px">${dl}</div>`:""}</div>`;
+  const lines = [];
+  if (st.abcN) lines.push(`<b>Behavior:</b> ${st.abcN} incident${st.abcN===1?"":"s"}, intensity ${f1(st.intensity)}/5${st.duration!=null?`, ${Math.round(st.duration)} min avg`:""}.${st.topAnte?` Top trigger ${esc(st.topAnte[0])}.`:""}${st.topFunc?` Most often ${esc(st.topFunc[0].toLowerCase())}.`:""}`);
+  if (st.spN) lines.push(`<b>Speech:</b> ${st.spN} observations, ${st.newN} new words or phrases${st.regress?`, ${st.regress} possible regression${st.regress>1?"s":""}`:""}.${st.words.length?` Heard: ${st.words.slice(0,6).map(w=>`“${esc(w)}”`).join(", ")}.`:""}`);
+  st.meds.forEach(m => lines.push(`<b>${esc(m.n)}:</b> ${m.logs} logs, average ${signed(m.avg)||"0"} <span class="muted">(−2 to +2)</span>${m.fx.length?`; noticed ${m.fx.slice(0,3).map(([k,v])=>`${esc(k.toLowerCase())} (${v})`).join(", ")}`:""}.`));
+  if (st.sick || st.visits) lines.push(`<b>Health:</b> ${st.sick} day${st.sick===1?"":"s"} unwell${st.visits?`, ${st.visits} visit${st.visits>1?"s":""}`:""}.`);
+  if (st.screen != null) lines.push(`<b>Screen time:</b> about ${Math.round(st.screen)} min a day.`);
+  if (st.reading || st.teacherNotes) lines.push(`<b>School:</b> ${st.reading} reading minutes${st.teacherNotes?`, ${st.teacherNotes} teacher note${st.teacherNotes>1?"s":""}`:""}.`);
+  if (st.thN) lines.push(`<b>Therapy:</b> ${st.thN} sessions, ${st.thMin} minutes (${st.thTypes.map(([k,v])=>`${esc(k)} ${v}`).join(", ")}).`);
+  st.goals.forEach(x => { const p = pv && pv.goals.find(y => y.g.id === x.g.id); lines.push(`<b>IEP · ${esc(x.g.area)}:</b> ${esc(x.g.text)}: avg ${fmtVal(x.g, x.avg)} over ${x.n} sessions ${p?delta(x.avg, p.avg, {better:"up", unit: x.g.measure==="percent"?" pts":"", digits:0}):""}`); });
+  return `<article class="card stack" style="gap:10px">
+    <div class="row between"><h2>${monthName(st.mk)}</h2><span class="small muted">${cur?"In progress · ":""}${st.daysLogged} of ${st.nd} days logged</span></div>
+    <div class="kpis">
+      ${kpi(st.abcRate.toFixed(1), "incidents a day", pv && pv.total ? delta(st.abcRate, pv.abcRate, {pct:true}) : "")}
+      ${kpi(f1(st.sleep), "hours sleep", pv && pv.sleep != null ? delta(st.sleep, pv.sleep, {better:"up", unit:" h"}) : "")}
+      ${kpi(st.indep == null ? "–" : Math.round(st.indep*100)+"%", "speech independent", pv && pv.indep != null && st.indep != null ? delta(st.indep*100, pv.indep*100, {better:"up", unit:" pts", digits:0}) : "")}
+    </div>
+    ${st.wins.length ? `<div><span class="l">Wins</span><div class="wins" style="margin-top:4px">${st.wins.map(w => `<span class="wintag">${w.first?"🌟":"★"} ${esc(w.title)}</span>`).join("")}</div></div>` : ""}
+    ${lines.length ? `<div class="stack small" style="gap:6px">${lines.map(l=>`<div>${l}</div>`).join("")}</div>` : `<p class="muted small" style="margin:0">Few entries this month.</p>`}
+  </article>`;
+}
+
+function monthTrendChart(months){
+  const ms = months.slice(0,6).reverse(); if (ms.length < 2) return "";
+  const vals = ms.map(mk => monthStats(mk).abcRate);
+  const W = 340, H = 120, L = 26, B = 20, T = 12, R = 6, max = Math.max(0.5, ...vals), bw = (W-L-R)/ms.length;
+  const y = v => T + (H-T-B)*(1 - v/max);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Behavior incidents per day by month">`;
+  [0, max/2, max].forEach(v => { s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v.toFixed(1)}</text>`; });
+  ms.forEach((mk,i) => { const x = L + i*bw + bw*0.2; s += `<rect x="${x}" y="${y(vals[i])}" width="${bw*0.6}" height="${(H-T-B)*vals[i]/max}" rx="4" fill="var(--c-abc)" ${i===ms.length-1?"":'opacity=".55"'}><title>${monthName(mk)}: ${vals[i].toFixed(2)} a day</title></rect><text x="${x+bw*0.3}" y="${y(vals[i])-4}" text-anchor="middle" font-size="10" fill="var(--ink)">${vals[i].toFixed(1)}</text><text x="${x+bw*0.3}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${monthShort(mk)}</text>`; });
+  return s + `</svg>`;
+}
+
+/* Rule-based suggestions from the last 30 days compared with the 30 before. Ideas to try or raise with the team, never treatment advice. */
+function buildSuggestions(){
+  const t = todayKey(), from = addDays(t,-29), pFrom = addDays(t,-59);
+  const R = S.entries.filter(e => dayKey(e.ts) >= from), P = S.entries.filter(e => dayKey(e.ts) >= pFrom && dayKey(e.ts) < from);
+  const out = [];
+  const add = (pri, area, title, why, ideas) => out.push({pri, area, title, why, ideas});
+  const abc = R.filter(e => e.type === "abc"), pabc = P.filter(e => e.type === "abc");
+  if (abc.length >= 4){
+    const ante = countBy(abc.flatMap(e=>e.ante||[])), fn = countBy(abc.map(e=>e.func)), cons = countBy(abc.flatMap(e=>e.cons||[]));
+    const share = p => p ? p[1]/abc.length : 0;
+    const top = ante[0];
+    if (top && share(top) >= 0.3){
+      const map = {
+        "Transition":["Use a visual schedule so the next activity is never a surprise","Give a 5-minute and 1-minute warning, or a visual timer","Try a “first–then” card: first shoes, then iPad","Bring a transition object, like a favorite toy, to the next place"],
+        "Demand / task":["Break tasks into one small step at a time","Offer two choices (“red cup or blue cup?”) to give some control","Teach a “break” card or sign so they can ask instead of escaping","Start with an easy task they can succeed at, then the harder one"],
+        "Told \"no\"":["Offer a “not now, but…” alternative or when they can have it","Use a visual “wait” card and practise short waits with praise","Keep some highly wanted items out of sight to cut down on “no” moments"],
+        "Waiting":["Practise waiting in tiny steps (5 seconds, then 10) with praise","Use a visual timer or count down out loud","Bring a waiting kit: fidget, small book, snack"],
+        "Noise / crowd":["Try ear defenders or headphones in busy places","Plan quiet breaks and an exit plan before outings","Visit busy places at quieter times first"],
+        "Routine change":["Show changes ahead with a picture schedule or social story","Keep a few anchor routines the same even on unusual days"],
+        "Tired":["Look at the sleep log for patterns before hard days","Schedule demanding activities earlier, when energy is higher"],
+        "Hungry":["Offer a snack before known tough times, like after school","Keep a predictable snack schedule"],
+        "Low attention":["Give attention for calm behavior before problems start (“catch them being good”)","Set up short independent activities they enjoy while you're busy"]
+      };
+      if (map[top[0]]) add(9, "Behavior", `${top[0]} is the most common trigger`, `${top[1]} of ${abc.length} incidents in the last 30 days started with ${top[0].toLowerCase()}.`, map[top[0]]);
+    }
+    const consHas = k => (cons.find(c => c[0] === k) || [0,0])[1];
+    const fnHas = k => (fn.find(c => c[0] === k) || [0,0])[1];
+    if (fnHas("Escape / avoid") >= 3 && consHas("Demand removed") >= 2)
+      add(8, "Behavior", "The task often ends after a meltdown", `Escape was the likely reason ${fnHas("Escape / avoid")} times, and the demand was removed ${consHas("Demand removed")} times. This can teach that the behavior works.`, ["Teach a calm way to ask for a break, and honour it every time at first","When possible, finish one tiny piece of the task before the break","Ask the teacher or therapist how they handle escape at school, to stay consistent"]);
+    if (fnHas("Get item / activity") >= 3 && consHas("Given item") >= 2)
+      add(8, "Behavior", "The wanted item often arrives after the behavior", `Getting an item was the likely reason ${fnHas("Get item / activity")} times, and the item was given ${consHas("Given item")} times.`, ["Teach a quick way to ask (word, sign, picture or device) and respond fast when they use it","Use a “wait” card and give the item once they're calm","Keep the response the same across caregivers"]);
+    if (fnHas("Attention") >= 3)
+      add(6, "Behavior", "Attention may be driving some behavior", `Attention was the likely reason ${fnHas("Attention")} times.`, ["Give frequent, short attention when things are going well","Teach a simple way to get attention, like a tap or “look”","Keep reactions to the behavior itself calm and brief, if it's safe to"]);
+    if (fnHas("Sensory") >= 3)
+      add(6, "Behavior", "Sensory needs show up often", `Sensory was the likely reason ${fnHas("Sensory")} times.`, ["Build movement or sensory breaks into the day","Ask an occupational therapist about a sensory diet","Offer safe alternatives that meet the same need"]);
+    const tod = countBy(abc.map(e => { const h = new Date(e.ts).getHours(); return h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"; }));
+    if (tod[0] && tod[0][1]/abc.length >= 0.5 && abc.length >= 5)
+      add(5, "Behavior", `Most incidents happen in the ${tod[0][0]}`, `${tod[0][1]} of ${abc.length} incidents were in the ${tod[0][0]}.`, [`Look at what usually happens in the ${tod[0][0]}: hunger, tiredness, transitions, screens`,"Add a calm-down routine or snack just before that time","Keep demands light during that window for a couple of weeks and compare"]);
+    const helped = cons.filter(c => ["First-then used","Visual support","Break given","Redirected","Comforted"].includes(c[0]));
+    if (pabc.length >= 4 && abc.length < pabc.length*0.75)
+      add(7, "Win", "Behavior is improving", `${abc.length} incidents in the last 30 days, down from ${pabc.length} the month before.`, ["Keep doing what's working" + (helped[0] ? `: ${helped[0][0].toLowerCase()} was used most` : ""),"Share this progress with the school team","Celebrate it: tough months make good months easy to miss"]);
+    if (pabc.length >= 3 && abc.length > pabc.length*1.3)
+      add(9, "Behavior", "Behavior has increased", `${abc.length} incidents in the last 30 days, up from ${pabc.length} the month before.`, ["Check for changes: sleep, illness, teeth, medication, school, routine, family events","Mention it to the school team and care providers so everyone watches the same things","Look at the Patterns tab for new triggers"]);
+  }
+  const days = R.filter(e => e.type === "day");
+  if (days.length >= 7){
+    const ins = sleepInsight(R);
+    const sl = days.filter(e => e.sleepHours != null).map(e => e.sleepHours).sort((a,b)=>a-b);
+    if (ins && sl.length){
+      const med = sl[Math.floor(sl.length/2)];
+      const lo = days.filter(d => d.sleepHours != null && d.sleepHours < med), hi = days.filter(d => d.sleepHours != null && d.sleepHours >= med);
+      const inc = d => abc.filter(e => dayKey(e.ts) === dayKey(d.ts)).length;
+      const a = avgOf(lo, inc), b = avgOf(hi, inc);
+      if (a != null && b != null && a >= b*1.5 && a - b >= 0.4)
+        add(9, "Sleep", "Short nights are followed by harder days", ins, ["Keep bedtime and wake time the same every day, weekends too","Build a short, predictable wind-down routine with no screens","On days after a short night, lighten the schedule and expect more support","Bring this pattern to your pediatrician; sleep problems are worth raising"]);
+    }
+    const wk = avgOf(days.filter(e => e.wakings != null), e => e.wakings);
+    if (wk != null && wk >= 1.5) add(7, "Sleep", "Frequent night wakings", `About ${wk.toFixed(1)} wakings a night over the last 30 days.`, ["Note what happens at each waking (thirsty, scared, wide awake) in the notes","Mention it to your pediatrician, especially if it's new","Keep night-time responses calm, dark and boring"]);
+  }
+  const meds = {}; R.filter(e => e.type === "med").forEach(e => { (meds[e.medName] = meds[e.medName] || []).push(e); });
+  Object.entries(meds).forEach(([n, l]) => {
+    if (l.length < 5) return;
+    const a = avgOf(l, e => e.response);
+    if (a <= 0) add(8, "Medication", `${n} isn't showing a clear benefit`, `Average response ${signed(a)||"0"} over ${l.length} logs in the last 30 days.`, ["Share this log with the prescriber at the next visit, or sooner if things are getting worse","Don't change or stop the medication without talking to them","Note timing, food and sleep in the log so the prescriber has context"]);
+    const fx = countBy(l.flatMap(e => e.effects||[])).filter(p => !["Calmer","More focused"].includes(p[0]));
+    if (fx[0] && fx[0][1]/l.length >= 0.3) add(7, "Medication", `${fx[0][0]} keeps showing up with ${n}`, `Noticed on ${fx[0][1]} of ${l.length} logs.`, ["Mention it to the prescriber; they may have simple fixes like timing or food","Keep noting it so you can show how often it happens"]);
+  });
+  S.goals.filter(g => g.active !== false).forEach(g => {
+    const pts = goalPoints(g), recent = pts.filter(p => dayKey(p.ts) >= addDays(t,-13));
+    if (!recent.length) { add(5, "IEP", `No recent data: ${g.text.slice(0,48)}${g.text.length>48?"…":""}`, pts.length ? `Last data point ${fmtShort(dayKey(pts[pts.length-1].ts))}.` : "No data logged for this goal yet.", ["Ask the teacher or therapist for their latest data on this goal","Try a quick practice at home a few times a week and log it"]); return; }
+    if (pts.length >= 6){
+      const h = Math.floor(pts.length/2), a1 = avgOf(pts.slice(0,h), p=>p.value), a2 = avgOf(pts.slice(h), p=>p.value);
+      const st = goalStats(g, pts);
+      if (st.met) add(6, "Win", `At target: ${g.text.slice(0,48)}${g.text.length>48?"…":""}`, `Last 5 sessions average ${fmtVal(g, st.avg)}, target ${fmtVal(g, g.target)}.`, ["Ask the team whether it counts as mastered and what comes next","Practise it in new places and with new people so the skill generalizes"]);
+      else if (a2 <= a1) add(7, "IEP", `Progress has stalled: ${g.text.slice(0,48)}${g.text.length>48?"…":""}`, `Recent average ${fmtVal(g, Math.round(a2))} vs earlier ${fmtVal(g, Math.round(a1))}.`, ["Raise it at the next meeting: ask about changing the teaching approach or prompts","Ask how much help is given at school, and match it at home","Check whether the goal needs breaking into smaller steps"]);
+      const pr = countBy(pts.slice(-6).map(p => p.prompt));
+      if (pr[0] && pr[0][0] !== "Independent" && pr[0][1] >= 4) add(4, "IEP", "Mostly done with help", `“${g.text.slice(0,40)}…” recent sessions mostly needed: ${pr[0][0].toLowerCase()}.`, ["Ask the team about a plan to fade prompts","Wait a few seconds before helping, to give space to try independently"]);
+    }
+  });
+  const sp = R.filter(e => e.type === "speech");
+  if (sp.length >= 5){
+    const ind = sp.filter(e => e.prompt === "Independent").length / sp.length;
+    if (ind < 0.4) add(6, "Speech", "Most speech needs a prompt", `${Math.round(ind*100)}% of observations were independent in the last 30 days.`, ["Pause 5–10 seconds with an expectant look before prompting","Offer choices (“apple or banana?”) instead of yes/no questions","Model the words you want, one step above what they say now","Ask the speech therapist which target words to practise at home"]);
+  }
+  const reg = sp.filter(e => (e.cats||[]).includes("Lost word / regression"));
+  if (reg.length) add(10, "Speech", "Possible speech regression noted", `${reg.length} observation${reg.length>1?"s":""} flagged as a lost word or regression.`, ["Tell the speech therapist and pediatrician soon; loss of skills is worth checking promptly","Keep logging which words or skills seem lost and when"]);
+  const scr = screenInsight(R.filter(e => dayKey(e.ts) >= addDays(t,-29)));
+  if (scr){
+    const days = R.filter(e => e.type === "day" && e.screenMin != null), s = days.map(d=>d.screenMin).sort((a,b)=>a-b), med = s[Math.floor(s.length/2)];
+    const inc = d => abc.filter(e => dayKey(e.ts) === dayKey(d.ts)).length, hi = days.filter(d => d.screenMin > med), lo = days.filter(d => d.screenMin <= med);
+    const a = avgOf(hi, inc), b = avgOf(lo, inc);
+    if (a != null && b != null && a >= b*1.5 && a - b >= 0.4) add(7, "Routine", "Heavier screen days are harder days", scr, ["Give a 5-minute warning and a timer before screens end","Follow screens with something active or a snack, not a demand","Try a screen-free hour before bed for a week and compare"]);
+  }
+  const sickN = new Set(R.filter(e => e.type === "health" && (["Feeling unwell","Fever"].includes(e.event) || (e.symptoms||[]).length)).map(e => dayKey(e.ts))).size;
+  if (sickN >= 6) add(6, "Health", "A lot of sick days lately", `${sickN} days unwell in the last 30 days.`, ["Mention the pattern to your pediatrician, with this log","Expect behavior and sleep to be harder while unwell; that's normal","Note which symptoms repeat (ears, tummy) to spot a pattern"]);
+  const hw = R.filter(e => e.type === "school" && e.skind === "Homework");
+  if (hw.length >= 5 && avgOf(hw, e => e.rating||4) <= 2.5) add(6, "School", "Homework is often a struggle", `Homework went ${avgOf(hw, e=>e.rating||4).toFixed(1)}/5 on average across ${hw.length} logs.`, ["Break homework into short chunks with movement breaks","Do it at the same time and place each day","Ask the teacher whether the amount or format can be adjusted"]);
+  const th = R.filter(e => e.type === "therapy" && e.practice);
+  if (th.length) add(6, "Therapy", "This week's home practice", `From your last ${Math.min(3, th.length)} therapy session${th.length>1?"s":""}.`, th.slice(0,3).map(e => `${e.therapy}: ${e.practice}`).concat(["Short and often beats long: a few minutes a day inside normal routines"]));
+  const wn = R.filter(e => e.type === "win");
+  if (trackerOn("win") && S.entries.length > 20 && !wn.some(e => dayKey(e.ts) >= addDays(t,-13))) add(4, "Wins", "Notice the good moments too", "No wins logged in the last two weeks.", ["Write down one small thing that went well today, even if the day was hard","Wins make great talking points for IEP meetings and therapy"]);
+  if (wn.length >= 2) add(5, "Win", `${wn.length} wins this month`, wn.slice(0,3).map(e=>e.title).join("; ") + (wn.length>3?"…":""), ["Share one with the school team or therapist","Look back at these on hard days"]);
+  const logged = new Set(R.filter(e => dayKey(e.ts) >= addDays(t,-13)).map(e => dayKey(e.ts))).size;
+  if (S.entries.length && logged < 5) add(3, "Habit", "Logging has been patchy", `Entries on ${logged} of the last 14 days. Patterns are clearer with steady data.`, ["Pick one fixed time to log, such as after bedtime","Use the Sleep & day check-in as a quick daily anchor","Log medications with “Log again now” to save time"]);
+  return out.sort((a,b) => b.pri - a.pri).slice(0, 7);
+}
+
+let aiState = {text:"", busy:false, ctl:null, err:""};
+function suggestionsHTML(){
+  const sug = buildSuggestions();
+  const areaColor = {Routine:"var(--c-day)", Health:"var(--c-health)", School:"var(--c-school)", Therapy:"var(--c-therapy)", Wins:"var(--c-win)", Behavior:"var(--c-abc)", Sleep:"var(--c-day)", Medication:"var(--c-med)", IEP:"var(--c-iep)", Speech:"var(--c-speech)", Win:"var(--good)", Habit:"var(--muted)"};
+  const cards = sug.length ? sug.map(s => `<details class="sugg" style="--c:${areaColor[s.area]||"var(--accent)"}"><summary><span class="sarea">${esc(s.area === "Win" ? "Going well" : s.area)}</span><b>${esc(s.title)}</b></summary><p class="small muted" style="margin:6px 0">${esc(s.why)}</p><ul class="small">${s.ideas.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></details>`).join("")
+    : `<p class="muted small" style="margin:0">Keep logging. Suggestions appear once there's a few weeks of data.</p>`;
+  const ai = claudeAsk ? `<div class="aibox"><div class="row between"><b>Ideas from Claude</b>${aiState.busy?`<button class="btn ghost sm" data-aistop>Stop</button>`:`<button class="btn sm" data-ai>${aiState.text?"Ask again":"Ask Claude for ideas"}</button>`}</div>
+      <p class="small muted" style="margin:0">Sends a summary of the last 60 days (without your child's name) to Claude using your Claude account.</p>
+      ${aiState.busy && !aiState.text ? `<p class="small" style="margin:0">Thinking…</p>` : ""}${aiState.text ? `<div class="aitext small">${esc(aiState.text)}</div>` : ""}${aiState.err ? `<p class="small" style="margin:0;color:var(--bad)">${esc(aiState.err)}</p>` : ""}</div>` : "";
+  return `<section class="card stack"><h2>Suggestions</h2>
+    <p class="small muted" style="margin:0">Based on the last 30 days. Ideas to try or to raise with your child's team. Not medical advice; never change medication without the prescriber.</p>
+    <div class="stack" style="gap:8px">${cards}</div>${ai}</section>`;
+}
+
+function viewInsights(){
+  const segs = [["suggest","Suggestions"],["months","Month by month"],["patterns","Last 2 weeks"]];
+  const seg = `<div class="seg" role="group" aria-label="Insights view">${segs.map(([k,l]) => `<button data-seg="${k}" aria-pressed="${insightSeg===k}">${l}</button>`).join("")}</div>`;
+  if (insightSeg === "patterns") return seg + viewPatterns();
+  if (insightSeg === "suggest") return seg + suggestionsHTML();
+  const months = monthsWithData();
+  if (!months.length) return seg + `<div class="card empty">Your month-by-month history appears here as you log.</div>`;
+  const chart = trackerOn("abc") ? monthTrendChart(months) : "";
+  return seg + (chart ? `<section class="card t-abc stack"><div class="sec-title"><span class="sw"></span><h2>Behavior incidents a day, by month</h2></div>${chart}</section>` : "")
+    + months.map((mk,i) => monthCard(monthStats(mk), months[i+1] ? monthStats(months[i+1]) : null)).join("");
+}
+
+async function askClaude(){
+  if (!claudeAsk || aiState.busy) return;
+  const {sec} = buildSections(60);
+  const months = monthsWithData().slice(0,4).map(mk => { const s = monthStats(mk); return `${monthName(mk)}: ${s.abcRate.toFixed(2)} incidents/day, intensity ${s.intensity?.toFixed(1) ?? "-"}, sleep ${s.sleep?.toFixed(1) ?? "-"} h, speech independent ${s.indep==null?"-":Math.round(s.indep*100)+"%"}, top trigger ${s.topAnte?s.topAnte[0]:"-"}`; }).join("\n");
+  const summary = sec.map(([h,l]) => h + "\n" + l.join("\n")).join("\n\n");
+  const prompt = `You are helping a parent of a neurodivergent child make sense of their own home log. Below is a summary of the last 60 days and month-by-month figures. The child's name is removed. The parent is tracking for: ${kidNeeds().map(n => (NEEDS.find(x=>x[0]===n)||[])[1]).filter(Boolean).join(", ") || "not specified"}.
+
+Write 4 to 6 practical, encouraging suggestions in plain language a busy parent can act on this week. For each: a short bold-free title line, one sentence on what in the data points to it, then 2 or 3 concrete things to try. Include at least one thing that is going well. Add a short "Questions to ask the team" list (3 items) for the next IEP or doctor visit.
+
+Rules: You are not a doctor. Never suggest starting, stopping or changing a medication or dose; instead suggest raising observations with the prescriber. Don't diagnose. Flag anything that should be raised promptly with a professional (such as loss of skills, self-injury increasing, or worsening after a medication change). Keep it under 350 words. Plain text only, no markdown symbols.
+
+MONTHLY FIGURES
+${months}
+
+LAST 60 DAYS
+${summary}`;
+  aiState = {text:"", busy:true, ctl:new AbortController(), err:""};
+  render();
+  try {
+    const {text} = await claudeAsk(prompt, {signal: aiState.ctl.signal, onText: ({text}) => { aiState.text = text; const el = document.querySelector(".aitext"); if (el) el.textContent = text; else if (tab === "insights") render(); }});
+    aiState.text = text;
+  } catch(e){
+    aiState.text = (e && e.text) || "";
+    const msg = {not_granted:"", sampling_disabled:"", not_declared:"", capability_disabled:"", rate_limited:"Too many requests right now. Try again in a little while.", session_expired:"Sign in to Claude again, then try again.", cancelled:"", refused:"Claude couldn't answer this one."}[e && e.code];
+    if (e && ["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e.code)) claudeAsk = null;
+    aiState.err = msg === undefined ? "Something went wrong. Try again." : msg;
+  }
+  aiState.busy = false; aiState.ctl = null;
+  if (tab === "insights") render();
+}
+
+function historyTable(){
+  const months = monthsWithData().slice().reverse();
+  return {name:"Monthly history", head:["Month","Days logged","Incidents","Incidents/day","Avg intensity","Avg minutes","Top trigger","Likely reason","Avg sleep (h)","Avg wakings","Avg day (1-5)","Speech obs","Independent %","New words/phrases","Days unwell","Avg screen min","Reading min","Therapy sessions","Therapy minutes","Medication (avg response)","IEP goals (avg)","Wins"],
+    body: months.map(mk => { const s = monthStats(mk); const r1 = v => v == null ? "" : Math.round(v*10)/10;
+      return [monthName(mk), s.daysLogged, s.abcN, Math.round(s.abcRate*100)/100, r1(s.intensity), r1(s.duration), s.topAnte?s.topAnte[0]:"", s.topFunc?s.topFunc[0]:"", r1(s.sleep), r1(s.wakings), r1(s.mood), s.spN, s.indep==null?"":Math.round(s.indep*100), s.newN,
+        s.sick, s.screen==null?"":Math.round(s.screen), s.reading, s.thN, s.thMin, s.meds.map(m => `${m.n} ${signed(m.avg)||"0"}`).join("; "), s.goals.map(x => `${x.g.text.slice(0,30)}: ${fmtVal(x.g, x.avg)}`).join("; "), s.wins.map(w => w.title).join("; ")]; })};
+}
+
+/* ---------- report data ---------- */
+function rangeOf(days){
+  const end = todayKey();
+  const start = days ? addDays(end, -(days-1)) : (S.entries.length ? dayKey(S.entries[S.entries.length-1].ts) : end);
+  return {start, end, rows: S.entries.filter(e => dayKey(e.ts) >= start && dayKey(e.ts) <= end)};
+}
+function buildSections(days){
+  const {start, end, rows: R} = rangeOf(days);
+  const sec = [];
+  const goals = S.goals.filter(g => g.active !== false);
+  const gl = [];
+  if (!goals.length) gl.push("No goals added.");
+  goals.forEach((g,i) => {
+    const pts = R.filter(e => e.type === "iep" && e.goalId === g.id).sort((a,b)=>a.ts.localeCompare(b.ts));
+    gl.push(`${i+1}. [${g.area}] ${g.text}`);
+    gl.push(`   Baseline ${fmtVal(g,g.baseline)} · Target ${fmtVal(g,g.target)}${g.due?` by ${fmtShort(g.due)}`:""}`);
+    if (pts.length){
+      const avg = Math.round(pts.reduce((s,e)=>s+e.value,0)/pts.length*10)/10;
+      const fh = pts.slice(0, Math.ceil(pts.length/2)), sh = pts.slice(Math.ceil(pts.length/2));
+      const a1 = fh.reduce((s,e)=>s+e.value,0)/fh.length, a2 = sh.length ? sh.reduce((s,e)=>s+e.value,0)/sh.length : a1;
+      gl.push(`   ${pts.length} data points · Average ${fmtVal(g,avg)} · Latest ${fmtVal(g,pts[pts.length-1].value)} (${fmtShort(dayKey(pts[pts.length-1].ts))})`);
+      gl.push(`   Trend: ${a2 > a1 ? "improving" : a2 < a1 ? "declining" : "steady"} (early avg ${fmtVal(g,Math.round(a1))}, recent avg ${fmtVal(g,Math.round(a2))})`);
+      const pr = countBy(pts.map(p=>p.prompt)); if (pr.length) gl.push(`   Help needed: ${pr.map(([k,v])=>`${k} ${v}`).join(", ")}`);
+    } else gl.push("   No data recorded in this period.");
+  });
+  sec.push(["IEP GOALS", gl]);
+  const abc = R.filter(e => e.type === "abc"), bl = [];
+  if (!abc.length) bl.push("No incidents recorded.");
+  else {
+    const nd = Math.max(1, Math.round((new Date(end) - new Date(start))/864e5)+1);
+    const durs = abc.filter(e=>e.duration!=null);
+    bl.push(`${abc.length} incidents (${(abc.length/nd).toFixed(1)} per day). Average intensity ${(abc.reduce((s,e)=>s+e.intensity,0)/abc.length).toFixed(1)}/5${durs.length?`, average ${Math.round(durs.reduce((s,e)=>s+e.duration,0)/durs.length)} min`:""}.`);
+    const f = (lab, pairs) => { if (pairs.length) bl.push(`${lab}: ${pairs.slice(0,4).map(([k,v])=>`${k} (${v})`).join(", ")}`); };
+    f("Common triggers", countBy(abc.flatMap(e=>e.ante||[])));
+    f("Common behaviors", countBy(abc.flatMap(e=>e.beh||[])));
+    f("Likely reasons", countBy(abc.map(e=>e.func)).filter(p=>p[0]!=="Unsure"));
+    f("What followed", countBy(abc.flatMap(e=>e.cons||[])));
+    f("Where", countBy(abc.map(e=>e.setting)));
+  }
+  sec.push(["BEHAVIOR (ABC)", bl]);
+  const dd = R.filter(e => e.type === "day"), dl = [];
+  if (!dd.length) dl.push("No daily check-ins.");
+  else {
+    const sl = dd.filter(e => e.sleepHours != null);
+    dl.push(`${dd.length} check-ins.${sl.length?` Average sleep ${(sl.reduce((s,e)=>s+e.sleepHours,0)/sl.length).toFixed(1)} h.`:""} Average day ${(dd.reduce((s,e)=>s+(e.mood||3),0)/dd.length).toFixed(1)}/5.`);
+    const ins = sleepInsight(R); if (ins) dl.push(ins);
+  }
+  sec.push(["SLEEP & DAILY CHECK-INS", dl]);
+  const sp = R.filter(e => e.type === "speech"), sl2 = [];
+  if (!sp.length) sl2.push("No observations recorded.");
+  else {
+    sl2.push(`${sp.length} observations; ${sp.filter(e=>e.prompt==="Independent").length} independent.`);
+    const said = sp.filter(e=>e.said).slice(0,15).map(e=>`"${e.said}"`);
+    if (said.length) sl2.push(`Words/phrases heard: ${said.join(", ")}`);
+    const reg = sp.filter(e=>(e.cats||[]).includes("Lost word / regression"));
+    if (reg.length) sl2.push(`Possible regressions noted: ${reg.length}`);
+  }
+  sec.push(["SPEECH & LANGUAGE", sl2]);
+  const md = R.filter(e => e.type === "med"), ml = [];
+  if (!md.length) ml.push("No medication logs.");
+  else {
+    const by = {}; md.forEach(e => { (by[e.medName] = by[e.medName] || []).push(e); });
+    Object.entries(by).forEach(([n, list]) => {
+      const avg = list.reduce((s,e)=>s+e.response,0)/list.length;
+      const fx = countBy(list.flatMap(e=>e.effects||[]));
+      ml.push(`${n}: ${list.length} logs, average ${signed(avg)||"0"}${fx.length?`; noticed ${fx.map(([k,v])=>`${k.toLowerCase()} (${v})`).join(", ")}`:""}`);
+    });
+  }
+  sec.push(["MEDICATION (parent-observed, −2 much worse to +2 much better)", ml]);
+  const hl = R.filter(e => e.type === "health"), hlines = [];
+  if (hl.length){
+    const sick = new Set(hl.filter(e => ["Feeling unwell","Fever"].includes(e.event) || (e.symptoms||[]).length).map(e => dayKey(e.ts))).size;
+    hlines.push(`${sick} days unwell; ${hl.filter(e=>e.missed).length} days home from school; ${hl.filter(e=>["Doctor visit","Dentist"].includes(e.event)).length} visits.`);
+    const sy = countBy(hl.flatMap(e=>e.symptoms||[])); if (sy.length) hlines.push(`Symptoms: ${sy.slice(0,5).map(([k,v])=>`${k} (${v})`).join(", ")}`);
+    const g = hl.filter(e => e.height || e.weight).sort((a,b)=>b.ts.localeCompare(a.ts))[0]; if (g) hlines.push(`Last growth check ${fmtShort(dayKey(g.ts))}: ${[g.height, g.weight].filter(Boolean).join(", ")}`);
+  } else hlines.push("Nothing logged.");
+  sec.push(["HEALTH", hlines]);
+  const scL = R.filter(e => e.type === "school"), sclines = [];
+  if (scL.length){
+    sclines.push(`${scL.filter(e=>e.skind==="Reading").reduce((s,e)=>s+(e.minutes||0),0)} reading minutes; ${scL.filter(e=>e.skind==="Homework").length} homework logs.`);
+    scL.filter(e => e.skind === "Teacher note" || e.skind === "School meeting").slice(0,5).forEach(e => sclines.push(`${fmtShort(dayKey(e.ts))} ${e.skind.toLowerCase()}: ${[e.title, e.detail].filter(Boolean).join(" – ")}`));
+  } else sclines.push("Nothing logged.");
+  sec.push(["SCHOOL", sclines]);
+  const th = R.filter(e => e.type === "therapy"), tl = [];
+  if (th.length){
+    tl.push(`${th.length} sessions, ${th.reduce((s,e)=>s+(e.minutes||0),0)} minutes: ${countBy(th.map(e=>e.therapy)).map(([k,v])=>`${k} ${v}`).join(", ")}.`);
+    const wk = uniq(th.map(e => e.worked)).slice(0,5); if (wk.length) tl.push(`Worked on: ${wk.join("; ")}`);
+    const pr = uniq(th.map(e => e.practice)).slice(0,4); if (pr.length) tl.push(`Home practice: ${pr.join("; ")}`);
+  } else tl.push("No therapy sessions logged.");
+  sec.push(["THERAPY", tl]);
+  const wn = R.filter(e => e.type === "win").sort((a,b)=>a.ts.localeCompare(b.ts));
+  sec.push(["WINS & MILESTONES", wn.length ? wn.map(e => `${fmtShort(dayKey(e.ts))}: ${e.title}${e.first?" (a first!)":""}`) : ["None logged."]]);
+  const up = S.appts.filter(a => a.ts >= nowLocal()).slice(0,4);
+  if (up.length) sec.push(["UPCOMING APPOINTMENTS", up.map(a => `${fmtShort(dayKey(a.ts))} ${fmtTime(a.ts)}: ${[a.purpose, a.with].filter(Boolean).join(" with ")}${a.questions?` (questions: ${a.questions.replace(/\n+/g,"; ")})`:""}`)]);
+  const map = {"IEP GOALS":"iep","BEHAVIOR (ABC)":"abc","SLEEP & DAILY CHECK-INS":"day","SPEECH & LANGUAGE":"speech","THERAPY":"therapy","WINS & MILESTONES":"win","HEALTH":"health","SCHOOL":"school"};
+  return {start, end, rows: R, sec: sec.filter(([h]) => (h.startsWith("MEDICATION") ? trackerOn("med") : !map[h] || trackerOn(map[h])))};
+}
+function buildReport(days){
+  const {start, end, sec} = buildSections(days);
+  const L = [`${APP}: progress notes for ${kidName() || "my child"}`, `${fmtLong(start)} – ${fmtLong(end)} (parent-recorded)`, ""];
+  sec.forEach(([h, lines]) => { L.push(h); lines.forEach(l => L.push(l.startsWith("   ") || /^\d+\./.test(l) ? l : "  " + l)); L.push(""); });
+  L.push("Questions / notes for the meeting:", "  ");
+  return L.join("\n");
+}
+
+/* ---------- export ---------- */
+const libs = {};
+function loadScript(src){
+  if (!libs[src]) libs[src] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => { delete libs[src]; rej(new Error("load")); }; document.head.appendChild(s); });
+  return libs[src];
+}
+const slug = () => (kidName() || "child").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "child";
+const pdfSafe = s => String(s ?? "").replace(/[−–—]/g,"-").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,"...").replace(/[^\x00-\xFF]/g,"");
+
+function tableData(rows){
+  const sortAsc = a => a.slice().sort((x,y)=>x.ts.localeCompare(y.ts));
+  const d = e => dayKey(e.ts), t = e => e.type === "day" ? "" : fmtTime(e.ts);
+  const join = (a, x) => [...(a||[]), x].filter(Boolean).join(", ");
+  const of = type => sortAsc(rows.filter(e => e.type === type));
+  return [
+    {name:"Medication", head:["Date","Time","Medication","Dose","Response (-2 to +2)","Response","Side effects / changes","Notes"],
+      body: of("med").map(e => [d(e), t(e), e.medName, e.dose||"", e.response, respLabel(e.response), (e.effects||[]).join(", "), e.notes||""])},
+    {name:"Speech", head:["Date","Time","What was said","Type","Level of help","Where","Notes"],
+      body: of("speech").map(e => [d(e), t(e), e.said||"", (e.cats||[]).join(", "), e.prompt||"", e.setting||"", e.notes||""])},
+    {name:"Behavior ABC", head:["Date","Time","Antecedent","Behavior","Consequence","Intensity (1-5)","Minutes","Where","Likely reason","Notes"],
+      body: of("abc").map(e => [d(e), t(e), join(e.ante,e.anteText), join(e.beh,e.behText), join(e.cons,e.consText), e.intensity, e.duration ?? "", e.setting||"", e.func||"", e.notes||""])},
+    {name:"IEP data", head:["Date","Time","Area","Goal","Result","Correct","Trials","Level of help","Notes"],
+      body: of("iep").map(e => { const g = goalById(e.goalId) || {}; return [d(e), t(e), g.area||"", g.text||"(goal removed)", fmtVal(g, e.value), e.correct ?? "", e.trials ?? "", e.prompt||"", e.notes||""]; })},
+    {name:"Daily check-in", head:["Date","Sleep (h)","Night wakings","Day (1-5)","Day","Appetite","Screen min","Active min","Routines done","Notes"],
+      body: of("day").map(e => [d(e), e.sleepHours ?? "", e.wakings ?? "", e.mood ?? "", OPT.mood[(e.mood||3)-1], e.appetite||"", e.screenMin ?? "", e.activeMin ?? "", (e.routines||[]).join(", "), e.notes||""])},
+    {name:"Health", head:["Date","Time","What happened","Symptoms","Temperature","Medicine given","Height","Weight","Stayed home","Notes"],
+      body: of("health").map(e => [d(e), t(e), e.event||"", (e.symptoms||[]).join(", "), e.temp!=null?`${e.temp}${e.tempUnit||""}`:"", e.medGiven||"", e.height||"", e.weight||"", e.missed?"Yes":"", e.notes||""])},
+    {name:"School", head:["Date","Time","Type","Title","Details","Minutes","Grade","Went (1-5)","Notes"],
+      body: of("school").map(e => [d(e), t(e), e.skind||"", e.title||"", e.detail||"", e.minutes ?? "", e.grade||"", e.rating ?? "", e.notes||""])},
+    {name:"Therapy", head:["Date","Time","Therapy","Therapist","Minutes","Worked on","Session (1-5)","Home practice","Notes"],
+      body: of("therapy").map(e => [d(e), t(e), e.therapy||"", e.provider||"", e.minutes ?? "", e.worked||"", e.rating ?? "", e.practice||"", e.notes||""])},
+    {name:"Wins", head:["Date","What happened","Area","A first?","Photo","Notes"],
+      body: of("win").map(e => [d(e), e.title||"", e.cat||"", e.first?"Yes":"", e.photo?"Yes":"", e.notes||""])}
+  ].filter(tb => ({"Medication":"med","Speech":"speech","Behavior ABC":"abc","IEP data":"iep","Daily check-in":"day","Health":"health","School":"school","Therapy":"therapy","Wins":"win"})[tb.name] ? trackerOn(({"Medication":"med","Speech":"speech","Behavior ABC":"abc","IEP data":"iep","Daily check-in":"day","Health":"health","School":"school","Therapy":"therapy","Wins":"win"})[tb.name]) : true);
+}
+function teamTables(){
+  return [
+    {name:"Appointments", head:["Date","Time","With","Purpose","Where","Questions to ask","Visit notes"],
+      body: S.appts.map(a => [dayKey(a.ts), fmtTime(a.ts), a.with||"", a.purpose||"", a.location||"", a.questions||"", a.after||""])},
+    {name:"Care team", head:["Name","Role","Phone","Email","Notes"], body: S.providers.map(p => [p.name, p.role||"", p.phone||"", p.email||"", p.notes||""])}
+  ];
+}
+function goalTable(){
+  return {name:"IEP goals", head:["Area","Goal","Measured as","Baseline","Target","Target date","Status","Data points","Latest","Last 5 avg"],
+    body: S.goals.map(g => { const pts = goalPoints(g), st = goalStats(g, pts); return [g.area, g.text, OPT.measure[g.measure]||"", g.baseline ?? "", g.target ?? "", g.due||"", g.active===false?"Met / archived":"Active", pts.length, st.last?st.last.value:"", st.avg ?? ""]; })};
+}
+
+async function exportExcel(btn){
+  btn.disabled = true;
+  try {
+    await loadScript("vendor/xlsx.full.min.js");
+    const X = window.XLSX, {start, end, rows} = buildSections(reportDays);
+    const wb = X.utils.book_new();
+    const sum = buildReport(reportDays).split("\n").map(l => [l]);
+    const ws0 = X.utils.aoa_to_sheet(sum); ws0["!cols"] = [{wch:110}];
+    X.utils.book_append_sheet(wb, ws0, "Summary");
+    [...tableData(rows), goalTable(), historyTable(), ...teamTables()].forEach(tb => {
+      const ws = X.utils.aoa_to_sheet([tb.head, ...tb.body]);
+      ws["!cols"] = tb.head.map((h,i) => ({wch: Math.min(60, Math.max(h.length+2, ...tb.body.map(r => String(r[i] ?? "").length+2)))}));
+      if (tb.body.length) ws["!autofilter"] = {ref: X.utils.encode_range({s:{r:0,c:0}, e:{r:tb.body.length, c:tb.head.length-1}})};
+      ws["!freeze"] = {xSplit:0, ySplit:1};
+      X.utils.book_append_sheet(wb, ws, tb.name);
+    });
+    const out = X.write(wb, {bookType:"xlsx", type:"array"});
+    await saveFile(`spectrum-notes-${slug()}-${start}-to-${end}.xlsx`, new Uint8Array(out), "Excel file saved");
+  } catch(e){ toast("Couldn't build the Excel file. Try again."); }
+  btn.disabled = false;
+}
+
+async function exportPDF(btn){
+  btn.disabled = true;
+  try {
+    await loadScript("vendor/jspdf.umd.min.js");
+    await loadScript("vendor/jspdf.plugin.autotable.min.js");
+    const {jsPDF} = window.jspdf;
+    const {start, end, rows, sec} = buildSections(reportDays);
+    const doc = new jsPDF({unit:"pt", format:"letter"});
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48;
+    let y = M;
+    const need = h => { if (y + h > H - M){ doc.addPage(); y = M; } };
+    doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(21,34,45);
+    doc.text(pdfSafe(`Progress notes for ${kidName() || "my child"}`), M, y); y += 20;
+    doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(90,106,119);
+    doc.text(pdfSafe(`${fmtLong(start)} - ${fmtLong(end)}  ·  Parent-recorded with ${APP}  ·  Generated ${fmtLong(todayKey())}`), M, y); y += 24;
+    sec.forEach(([h, lines]) => {
+      need(40);
+      doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(31,79,122); doc.text(pdfSafe(h), M, y); y += 6;
+      doc.setDrawColor(217,225,231); doc.line(M, y, W-M, y); y += 14;
+      doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(21,34,45);
+      lines.forEach(l => {
+        const indent = l.startsWith("   ") ? 14 : 0;
+        const wrapped = doc.splitTextToSize(pdfSafe(l.trim()), W - 2*M - indent);
+        need(wrapped.length*13);
+        if (/^\d+\./.test(l)) doc.setFont("helvetica","bold"); else doc.setFont("helvetica","normal");
+        doc.text(wrapped, M + indent, y); y += wrapped.length*13 + 2;
+      });
+      y += 10;
+    });
+    need(60);
+    doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(31,79,122); doc.text("QUESTIONS / NOTES FOR THE MEETING", M, y); y += 6;
+    doc.line(M, y, W-M, y); y += 18;
+    doc.setDrawColor(230,234,238); for (let i = 0; i < 4; i++){ need(22); doc.line(M, y+i*22, W-M, y+i*22); } y += 4*22;
+    const colors = {"Monthly history":[31,79,122],"Medication":[110,70,166],"Speech":[27,124,99],"Behavior ABC":[176,76,39],"IEP data":[42,102,166],"Daily check-in":[148,104,15],"Health":[62,125,42],"School":[83,85,196],"Therapy":[14,124,134],"Wins":[181,54,122],"Appointments":[14,124,134],"Care team":[31,79,122]};
+    [historyTable(), ...tableData(rows), ...teamTables()].filter(tb => tb.body.length).forEach(tb => {
+      doc.addPage(); y = M;
+      doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(21,34,45); doc.text(tb.name === "Monthly history" ? "Month by month" : ["Appointments","Care team"].includes(tb.name) ? tb.name : `${tb.name} log (${tb.body.length})`, M, y);
+      doc.autoTable({startY: y + 10, head:[tb.head.map(pdfSafe)], body: tb.body.map(r => r.map(pdfSafe)), margin:{left:M, right:M},
+        styles:{font:"helvetica", fontSize:8, cellPadding:4, overflow:"linebreak", textColor:[21,34,45]},
+        headStyles:{fillColor: colors[tb.name] || [31,79,122], textColor:255}, alternateRowStyles:{fillColor:[244,246,248]}});
+    });
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140); doc.text(`${APP} · page ${i} of ${pages}`, W - M, H - 24, {align:"right"}); }
+    await saveFile(`spectrum-notes-${slug()}-${start}-to-${end}.pdf`, doc.output("arraybuffer"), "PDF saved");
+  } catch(e){ toast("Couldn't build the PDF. Try again."); }
+  btn.disabled = false;
+}
+
+function backupData(){ return JSON.stringify({app:"spectrum-notes", v:3, exported:nowLocal(), items: sample ? {} : items}, null, 1); }
+async function exportBackup(){
+  if (sample){ toast("Nothing to back up yet: these are example entries."); return; }
+  const ok = await saveFile(`spectrum-notes-backup-${todayKey()}.json`, backupData(), "Backup saved");
+  if (ok){ lsSet(LS_BACKUP, new Date().toISOString()); render(); }
+}
+
+function openExport(){
+  const where = sample ? "You're looking at example entries. Exports will use them until you start your own log."
+    : mode === "cloud" ? "Everything you log is saved automatically and synced to your account. Use these for files to share or keep."
+    : "Everything you log saves automatically in this browser. Download a backup file now and then so you never lose it.";
+  const last = lsGet(LS_BACKUP);
+  openSheet("Save & export", `<div class="stack">
+    <p class="small" style="margin:0">${where}</p>
+    <div><span class="l">Period for reports</span>${periodChips()}</div>
+    <div class="exportgrid">
+      <button type="button" class="xbtn" data-x="pdf"><b>PDF report</b><span>Summary for meetings, plus every log in tables</span></button>
+      <button type="button" class="xbtn" data-x="xlsx"><b>Excel workbook</b><span>One tab per log, ready to sort and filter</span></button>
+      <button type="button" class="xbtn" data-x="json"><b>Backup file</b><span>${last?`Last saved ${fmtShort(dayKey(toLocal(new Date(last))))}`:"Full copy to restore later"}</span></button>
+      <label class="xbtn" for="importFile"><b>Restore backup</b><span>Load a backup file</span><input type="file" id="importFile" accept=".json,application/json" style="display:none"></label>
+    </div>
+    ${!downloads && !canAnchor() ? `<p class="small muted" style="margin:0">Downloads aren't available in this view. Open the page in a browser to download files.</p>` : ""}
+    <textarea id="backupBox" readonly style="display:none" aria-label="Backup data"></textarea>
+  </div>`, sh => {
+    sh.querySelectorAll("[data-rdays]").forEach(b => b.onclick = () => { reportDays = Number(b.dataset.rdays); sh.querySelectorAll("[data-rdays]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+    sh.querySelector('[data-x="pdf"]').onclick = e => exportPDF(e.currentTarget);
+    sh.querySelector('[data-x="xlsx"]').onclick = e => exportExcel(e.currentTarget);
+    sh.querySelector('[data-x="json"]').onclick = () => exportBackup();
+    sh.querySelector("#importFile").addEventListener("change", ev => importBackup(ev.target.files[0]));
+  });
+}
+function importBackup(f){
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const data = JSON.parse(rd.result);
+      const inc = data && data.items; if (!inc || typeof inc !== "object") throw new Error();
+      const list = Object.values(inc).filter(o => o && o.id && o.kind && ["entry","goal","med","settings","provider","appt"].includes(o.kind));
+      clearSamples();
+      list.forEach(o => persist(o));
+      if (mode !== "cloud") saveLocal();
+      derive(); closeSheet(); render(); toast(`Restored ${list.length} items`);
+    } catch(err){ toast("That file isn't a Spectrum Notes backup."); }
+  };
+  rd.readAsText(f);
+}
+
+function canAnchor(){ try { return window.self === window.top; } catch(e){ return false; } }
+async function saveFile(filename, data, okMsg){
+  if (downloads){
+    try { await downloads.save({filename, data}); toast(okMsg || "Saved"); return true; }
+    catch(e){ if (e && e.code === "declined") return false; toast("The download didn't go through. Try again."); return false; }
+  }
+  try {
+    const blob = data instanceof Blob ? data : new Blob([data]);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(okMsg || "Saved"); return true;
+  } catch(e){ toast("Downloads aren't available here."); return false; }
+}
+async function copyText(text, okMsg, el){
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){
+    const t = el || $("#reportText");
+    if (t && t.select){ t.focus(); t.select(); }
+    else if (t){ const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    toast("Text selected. Use your device's Copy.");
+  }
+}
+
+/* ---------- render & events ---------- */
+function render(){
+  $("#childName").textContent = kidName() || (sample ? "Sample child" : "Your child");
+  const v = $("#view");
+  v.innerHTML = tab === "log" ? viewLog() : tab === "insights" ? viewInsights() : tab === "iep" ? viewIEP() : tab === "team" ? viewTeam() : tab === "report" ? viewReport() : viewSettings();
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+  setStatus();
+}
+$("#backdrop").addEventListener("click", e => { if (e.target.id === "backdrop") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#backdrop").classList.contains("open")) closeSheet(); });
+$("#childSwitch").addEventListener("click", openKids);
+$("#saveExport").addEventListener("click", openExport);
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; tab = b.dataset.tab; showCount = 40; render(); window.scrollTo(0,0); });
+$("#view").addEventListener("input", e => { if (e.target.id === "q"){ query = e.target.value; showCount = 40; $("#list").innerHTML = listHTML(); } });
+$("#view").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if (d.new) openEntry(d.new);
+  else if (d.edit){ const it = items[d.edit]; if (it) openEntry(it.type, it); }
+  else if (d.filter){ filter = d.filter; showCount = 40; render(); }
+  else if (d.more !== undefined){ showCount += 60; $("#list").innerHTML = listHTML(); }
+  else if (d.start !== undefined) openSetup(true);
+  else if (d.note !== undefined) openDailyNote();
+  else if (d.seg){ insightSeg = d.seg; render(); }
+  else if (d.openexport !== undefined) openExport();
+  else if (d.ai !== undefined) askClaude();
+  else if (d.aistop !== undefined){ if (aiState.ctl) aiState.ctl.abort(); }
+  else if (d.goalnew !== undefined) openGoal();
+  else if (d.goaledit){ openGoal(goalById(d.goaledit)); }
+  else if (d.iepadd) openEntry("iep", null, d.iepadd);
+  else if (d.rdays !== undefined){ reportDays = Number(d.rdays); render(); }
+  else if (d.copyreport !== undefined) copyText(buildReport(reportDays), "Summary copied");
+  else if (d.kids !== undefined) openKids();
+  else if (d.setup !== undefined) openSetup(false);
+  else if (d.customs !== undefined) openCustoms();
+  else if (d.mednew !== undefined) openMed();
+  else if (d.mededit){ openMed(S.meds.find(m => m.id === d.mededit)); }
+  else if (d.provnew !== undefined) openProvider();
+  else if (d.prov){ openProvider(S.providers.find(p => p.id === d.prov)); }
+  else if (d.apptnew !== undefined) openAppt();
+  else if (d.appt){ openAppt(S.appts.find(a => a.id === d.appt)); }
+  else if (d.wipe !== undefined){
+    askConfirm("Delete every child's entries, goals, contacts and medications? Save a backup first if you might want them later.", "Delete everything", () => {
+      const ids = Object.keys(items), wasSample = sample; items = {}; sample = false;
+      if (!wasSample){ if (mode === "cloud" && col) ids.forEach(id => queueWrite(id, () => col.doc(id).delete())); else { clearLocal(); } }
+      items = makeSamples(); sample = true; derive(); render(); toast("All data deleted");
+    });
+  }
+});
+
+/* ---------- start ---------- */
+(async function boot(){
+  items = makeSamples(); sample = true; derive(); render();   // instant first paint
+  const local = await loadLocal();
+  if (local === null) mode = "memory";
+  if (local && Object.keys(local).length){ items = local; sample = false; derive(); render(); }
+  initCapabilities();
+  registerSW();
+})();
+
+function registerSW(){
+  try {
+    if ("serviceWorker" in navigator && canAnchor() && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+  } catch(e){}
+}
+
+async function initCapabilities(){
+  const c = window.claude;
+  if (!c || typeof c.use !== "function") return;
+  c.use("downloads").then(d => { if (d) downloads = d; }).catch(()=>{});
+  c.use("dictation").then(d => { if (d) dictation = d; }).catch(()=>{});
+  c.use("sample").then(f => { if (f){ claudeAsk = f; if (tab === "insights") render(); } }).catch(()=>{});
+  try {
+    const [user, db] = await Promise.all([c.use("user"), c.use("db")]);
+    if (!user || !db) return;
+    const id = await user.id();
+    if (!id) return;
+    col = db.collection("data/users/" + id);
+    setStatus("connecting");
+    let ready = false;
+    const timer = setTimeout(() => { if (!ready) setStatus("slow"); }, 10000);
+    col.onSnapshot(async snap => {
+      if (!ready){
+        if (snap.metadata.fromCache) return;
+        ready = true; clearTimeout(timer);
+        const localItems = (await loadLocal()) || {};
+        mode = "cloud";
+        if (snap.empty && Object.keys(localItems).length){
+          for (const o of Object.values(localItems)){ try { await col.doc(o.id).set(plain(o)); } catch(e){ mode = "local"; col = null; setStatus(); return; } }
+          clearLocal();
+          toast("Your entries are now synced to your account.");
+          return;
+        }
+      }
+      const fromCloud = {};
+      snap.docs.forEach(d => { if (d.exists) fromCloud[d.id] = d.data(); });
+      if (Object.keys(fromCloud).length){ items = fromCloud; sample = false; }
+      else if (!sample){ items = makeSamples(); sample = true; }
+      derive();
+      if (!$("#backdrop").classList.contains("open") && document.activeElement?.id !== "q") render(); else setStatus();
+    }, () => {
+      clearTimeout(timer);
+      if (mode === "cloud"){ mode = "local"; col = null; saveLocal(); }
+      setStatus();
+    });
+  } catch(e){ /* stay on device storage */ }
+}
+
+})();
+</script>
+</body>
+</html>
